@@ -1,26 +1,29 @@
 import { type PointerEvent, useState } from 'react'
+import { addDays, countDays } from '../finance/date'
 import { formatRupiah } from '../finance/rupiah'
+import type { LocalDate, Period } from '../finance/types'
+import { formatDay, formatShortDate } from '../format'
 
 type Props = {
-  /** Belanja per hari, dari tanggal 1 sampai hari ini. */
+  /** Belanja per hari, dari awal period sampai hari ini. */
   amounts: number[]
-  daysInMonth: number
-  /** Misalnya "Desember 2026". */
-  month: string
+  period: Period
+  today: LocalDate
 }
 
-export function SpendingChart({ amounts, daysInMonth, month }: Props) {
-  const today = amounts.length
+export function SpendingChart({ amounts, period, today }: Props) {
+  const dayCount = countDays(period)
+  const lastDay = amounts.length
   const [picked, setPicked] = useState<number | null>(null)
-  const day = Math.min(picked ?? today, today)
+  const day = Math.min(picked ?? lastDay, lastDay)
   const amount = amounts[day - 1] ?? 0
   const highest = Math.max(...amounts, 1)
-  const dayLabel = day === today ? 'Hari ini' : `${day} ${month.split(' ')[0]}`
+  const dayLabel = formatDay(addDays(period.start, day - 1), today)
 
   const pickAt = (event: PointerEvent<HTMLElement>) => {
     const box = event.currentTarget.getBoundingClientRect()
-    const position = Math.ceil(((event.clientX - box.left) / box.width) * daysInMonth)
-    setPicked(Math.min(Math.max(position, 1), today))
+    const position = Math.ceil(((event.clientX - box.left) / box.width) * dayCount)
+    setPicked(Math.min(Math.max(position, 1), lastDay))
   }
 
   return (
@@ -38,8 +41,8 @@ export function SpendingChart({ amounts, daysInMonth, month }: Props) {
         onPointerLeave={() => setPicked(null)}
       >
         <div aria-hidden className="flex h-24 items-end gap-0.5 border-b border-separator">
-          {Array.from({ length: daysInMonth }, (_, index) => {
-            const color = index >= today ? 'bg-separator' : index + 1 === day ? 'bg-ink' : 'bg-accent'
+          {Array.from({ length: dayCount }, (_, index) => {
+            const color = index >= lastDay ? 'bg-separator' : index + 1 === day ? 'bg-ink' : 'bg-accent'
             return (
               <div
                 key={index}
@@ -53,9 +56,9 @@ export function SpendingChart({ amounts, daysInMonth, month }: Props) {
         <input
           type="range"
           min={1}
-          max={daysInMonth}
+          max={dayCount}
           value={day}
-          onChange={(event) => setPicked(Math.min(Number(event.target.value), today))}
+          onChange={(event) => setPicked(Math.min(Number(event.target.value), lastDay))}
           aria-label="Pilih tanggal"
           aria-valuetext={`${dayLabel}, ${formatRupiah(amount)}`}
           className="absolute inset-0 size-full cursor-pointer touch-pan-y opacity-0"
@@ -63,8 +66,8 @@ export function SpendingChart({ amounts, daysInMonth, month }: Props) {
       </div>
 
       <div aria-hidden className="mt-1 flex justify-between text-caption text-ink-secondary">
-        <span>1</span>
-        <span>{daysInMonth}</span>
+        <span>{formatShortDate(period.start)}</span>
+        <span>{formatShortDate(period.end)}</span>
       </div>
       <p className="mt-2 text-caption text-ink-secondary">Tagihan tetap tidak ikut dihitung.</p>
     </section>

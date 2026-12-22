@@ -4,17 +4,19 @@ import { Group, rowClass } from '../components/Group'
 import { Page } from '../components/Page'
 import { Sheet } from '../components/Sheet'
 import { UsageBar } from '../components/UsageBar'
-import { monthlySpending } from '../finance/allowance'
+import { periodSpending } from '../finance/allowance'
 import { type CategoryUsage, categoryUsage } from '../finance/budget'
+import { payPeriod } from '../finance/date'
 import { formatRupiah } from '../finance/rupiah'
 import type { Category } from '../finance/types'
-import { formatMonth } from '../format'
+import { formatShortDate } from '../format'
 import { useStore } from '../store'
 
 export function BudgetPage() {
-  const { categories, transactions, today } = useStore()
+  const { categories, transactions, today, payday } = useStore()
   const [editing, setEditing] = useState<Category | null>(null)
-  const { spending, bills, uncategorized } = categoryUsage(categories, transactions, today)
+  const { spending, bills, uncategorized } = categoryUsage(categories, transactions, today, payday)
+  const { start, end } = payPeriod(today, payday)
   const close = () => setEditing(null)
 
   return (
@@ -22,7 +24,7 @@ export function BudgetPage() {
       <p>
         <BudgetSummary />
       </p>
-      <p className="text-caption text-ink-secondary">{formatMonth(today.slice(0, 7))}</p>
+      <p className="text-caption text-ink-secondary">{formatShortDate(start)} sampai {formatShortDate(end)}</p>
 
       <Group title="Belanja harian">
         {spending.map((usage) => (
@@ -59,8 +61,8 @@ export function BudgetPage() {
 }
 
 function BudgetSummary() {
-  const { categories, transactions, today } = useStore()
-  const { budget, remaining } = monthlySpending(categories, transactions, today)
+  const { categories, transactions, today, payday } = useStore()
+  const { budget, remaining } = periodSpending(categories, transactions, today, payday)
   if (budget === 0) return 'Belum ada batas belanja. Pilih kategori untuk mengisinya.'
   if (remaining < 0) return `Lewat ${formatRupiah(-remaining)} dari ${formatRupiah(budget)}`
   return `Sisa ${formatRupiah(remaining)} dari ${formatRupiah(budget)}`

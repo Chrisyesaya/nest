@@ -49,7 +49,7 @@ export function CategoryForm({ category, onDone }: { category: Category; onDone:
         </label>
       </div>
       <p className="px-4 text-caption text-ink-secondary">
-        Batas baru berlaku untuk seluruh bulan ini. Tagihan tetap seperti kos tidak memotong jatah
+        Batas baru berlaku sejak gajian terakhir. Tagihan tetap seperti kos tidak memotong jatah
         harian, kecuali kelebihannya.
       </p>
       <Button type="submit">Simpan</Button>

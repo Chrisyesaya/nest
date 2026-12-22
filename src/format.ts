@@ -6,6 +6,7 @@ const formatter = (options: Intl.DateTimeFormatOptions) =>
 
 const dayFormat = formatter({ weekday: 'short', day: 'numeric', month: 'short' })
 const dayWithYearFormat = formatter({ day: 'numeric', month: 'short', year: 'numeric' })
+const shortDateFormat = formatter({ day: 'numeric', month: 'short' })
 const monthFormat = formatter({ month: 'long', year: 'numeric' })
 
 const asUtc = (date: LocalDate) => new Date(`${date}T00:00:00Z`)
@@ -15,6 +16,11 @@ export function formatDay(date: LocalDate, today: LocalDate): string {
   if (date === addDays(today, -1)) return 'Kemarin'
   const isThisYear = date.slice(0, 4) === today.slice(0, 4)
   return (isThisYear ? dayFormat : dayWithYearFormat).format(asUtc(date))
+}
+
+/** "25 Nov", tanpa nama hari. */
+export function formatShortDate(date: LocalDate): string {
+  return shortDateFormat.format(asUtc(date))
 }
 
 /** month ditulis YYYY-MM. */

@@ -4,20 +4,20 @@ import { Group } from '../components/Group'
 import { Page } from '../components/Page'
 import { SpendingChart } from '../components/SpendingChart'
 import { TransactionRows, useTransactionEditor } from '../components/TransactionRows'
-import { dailyAllowance, monthlySpending, spendingByDay } from '../finance/allowance'
+import { dailyAllowance, periodSpending, spendingByDay } from '../finance/allowance'
 import { totalBalance } from '../finance/balance'
-import { daysLeftInMonth } from '../finance/date'
+import { addDays, countDays, payPeriod } from '../finance/date'
 import { compareNewest } from '../finance/filter'
 import { formatRupiah } from '../finance/rupiah'
-import { formatMonth } from '../format'
+import { formatShortDate } from '../format'
 import { useStore } from '../store'
 
 const LATEST_COUNT = 5
 
 export function TodayPage() {
-  const { accounts, categories, transactions, today } = useStore()
+  const { accounts, categories, transactions, today, payday } = useStore()
   const { edit, sheet } = useTransactionEditor()
-  const amounts = spendingByDay(categories, transactions, today)
+  const amounts = spendingByDay(categories, transactions, today, payday)
   const latest = transactions.toSorted(compareNewest).slice(0, LATEST_COUNT)
 
   return (
@@ -25,8 +25,8 @@ export function TodayPage() {
       <AllowanceSummary />
       <SpendingChart
         amounts={amounts}
-        daysInMonth={amounts.length + daysLeftInMonth(today) - 1}
-        month={formatMonth(today.slice(0, 7))}
+        period={payPeriod(today, payday)}
+        today={today}
       />
       <Group title="Terakhir dicatat">
         <TransactionRows transactions={latest} onSelect={edit} showDay />
@@ -48,8 +48,10 @@ export function TodayPage() {
 }
 
 function AllowanceSummary() {
-  const { categories, transactions, today } = useStore()
-  const allowance = dailyAllowance(categories, transactions, today)
+  const { categories, transactions, today, payday } = useStore()
+  const allowance = dailyAllowance(categories, transactions, today, payday)
+
+  const { end } = payPeriod(today, payday)
 
   if (allowance.status === 'no-budget') {
     return (
@@ -65,19 +67,19 @@ function AllowanceSummary() {
     )
   }
 
-  if (allowance.status === 'month-overspent') {
+  if (allowance.status === 'period-overspent') {
     return (
       <BigAmount
-        label="Anggaran bulan ini sudah lewat"
+        label="Anggaran sampai gajian sudah lewat"
         amount={allowance.overspent}
         isOver
-        detail="Jatah harian mulai lagi tanggal 1."
+        detail={`Jatah harian mulai lagi saat gajian, ${formatShortDate(addDays(end, 1))}.`}
       />
     )
   }
 
-  const remaining = formatRupiah(monthlySpending(categories, transactions, today).remaining)
-  const days = daysLeftInMonth(today)
+  const remaining = formatRupiah(periodSpending(categories, transactions, today, payday).remaining)
+  const days = countDays({ start: today, end })
   const isOver = allowance.amount < 0
   return (
     <BigAmount
@@ -86,8 +88,8 @@ function AllowanceSummary() {
       isOver={isOver}
       detail={
         days === 1
-          ? `Sisa anggaran bulan ini ${remaining}. Ini hari terakhir.`
-          : `Sisa anggaran ${remaining} untuk ${days} hari, termasuk hari ini.`
+          ? `Sisa anggaran ${remaining}. Besok gajian.`
+          : `Sisa anggaran ${remaining} untuk ${days} hari sampai gajian.`
       }
     />
   )
