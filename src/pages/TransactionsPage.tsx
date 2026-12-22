@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router'
 import { Group } from '../components/Group'
 import { Page } from '../components/Page'
 import { TransactionRows, useTransactionEditor } from '../components/TransactionRows'
-import { filterTransactions, UNCATEGORIZED } from '../finance/filter'
+import { filterTransactions, groupByDate, TRANSFERS, uncategorized } from '../finance/filter'
 import { formatDay, formatMonth } from '../format'
 import { useStore } from '../store'
 
@@ -36,7 +36,6 @@ export function TransactionsPage() {
     month: get('bulan'),
   })
   const months = [...new Set(transactions.map(({ date }) => date.slice(0, 7)))].sort().reverse()
-  const days = Map.groupBy(found.slice(0, visibleCount), ({ date }) => date)
   const isFiltered = params.size > 0
 
   return (
@@ -57,8 +56,9 @@ export function TransactionsPage() {
               {name}
             </option>
           ))}
-          <option value={UNCATEGORIZED}>Tanpa kategori</option>
-          <option value="transfer">Transfer</option>
+          <option value={uncategorized('expense')}>Pengeluaran tanpa kategori</option>
+          <option value={uncategorized('income')}>Pemasukan tanpa kategori</option>
+          <option value={TRANSFERS}>Transfer</option>
         </FilterSelect>
         <FilterSelect label="Akun" value={get('akun')} onChange={(event) => set('akun', event.target.value)}>
           <option value="">Akun</option>
@@ -95,14 +95,15 @@ export function TransactionsPage() {
 
       {/* key: baris hanya menutup dengan animasi saat dihapus, bukan saat filter berganti. */}
       <div key={params.toString()}>
-        {[...days].map(([date, items]) => (
-          <Group
-            key={date}
-            title={`${formatDay(date, today)}${date > today ? ' · belum dihitung' : ''}`}
-          >
-            <TransactionRows transactions={items} onSelect={edit} />
-          </Group>
-        ))}
+        {groupByDate(found.slice(0, visibleCount)).map((items) => {
+          const { date } = items[0]!
+          const title = formatDay(date, today)
+          return (
+            <Group key={date} title={date > today ? `${title} · belum dihitung` : title}>
+              <TransactionRows transactions={items} onSelect={edit} />
+            </Group>
+          )
+        })}
       </div>
 
       {found.length === 0 && (

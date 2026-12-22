@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { monthlySpending, spendingByDay } from './allowance'
 import { categoryUsage } from './budget'
-import { filterTransactions, UNCATEGORIZED } from './filter'
+import { filterTransactions, groupByDate, TRANSFERS, uncategorized } from './filter'
 import { category, transaction } from './fixtures'
 import { monthReport } from './report'
 
@@ -59,6 +59,13 @@ test('angka di Hari ini, Anggaran, dan Laporan saling cocok', () => {
   expect(all).toBe(monthReport(categories, transactions, '2026-12', today).expense.total)
 })
 
+test('dikelompokkan per tanggal tanpa ada yang hilang', () => {
+  const sorted = transactions.toSorted((a, b) => b.date.localeCompare(a.date))
+  const groups = groupByDate(sorted)
+  expect(groups.flat()).toEqual(sorted)
+  expect(groups).toHaveLength(new Set(transactions.map(({ date }) => date)).size)
+})
+
 describe('cari dan filter', () => {
   const find = (filter: object) =>
     filterTransactions(transactions, categories, {
@@ -78,8 +85,9 @@ describe('cari dan filter', () => {
   })
   test('kategori dan bulan', () => {
     expect(find({ category: 'makan', month: '2026-12' })).toEqual(['Besok', 'Kopi', 'Nasi'])
-    expect(find({ category: UNCATEGORIZED })).toEqual(['Hadiah'])
-    expect(find({ category: 'transfer' })).toEqual(['transfer'])
+    expect(find({ category: uncategorized('expense') })).toEqual(['Hadiah'])
+    expect(find({ category: uncategorized('income') })).toEqual([])
+    expect(find({ category: TRANSFERS })).toEqual(['transfer'])
   })
   test('akun tujuan transfer ikut ditemukan', () => {
     expect(find({ accountId: 'gopay' })).toEqual(['transfer'])
