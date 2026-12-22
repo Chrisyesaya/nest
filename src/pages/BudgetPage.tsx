@@ -1,9 +1,111 @@
+import { type ReactNode, useState } from 'react'
+import { CategoryForm } from '../components/CategoryForm'
+import { Group, rowClass } from '../components/Group'
 import { Page } from '../components/Page'
+import { Sheet } from '../components/Sheet'
+import { UsageBar } from '../components/UsageBar'
+import { monthlySpending } from '../finance/allowance'
+import { type CategoryUsage, categoryUsage } from '../finance/budget'
+import { formatRupiah } from '../finance/rupiah'
+import type { Category } from '../finance/types'
+import { formatMonth } from '../format'
+import { useStore } from '../store'
 
 export function BudgetPage() {
+  const { categories, transactions, today } = useStore()
+  const [editing, setEditing] = useState<Category | null>(null)
+  const { spending, bills, uncategorized } = categoryUsage(categories, transactions, today)
+  const close = () => setEditing(null)
+
   return (
     <Page title="Anggaran">
-      <p className="rounded-group bg-surface p-4 text-ink-secondary">Batas belanja per kategori akan tampil di sini.</p>
+      <p className="text-ink-secondary">
+        {formatMonth(today.slice(0, 7))}. <BudgetSummary />
+      </p>
+
+      <Group title="Belanja harian">
+        {spending.map((usage) => (
+          <UsageRow key={usage.category.id} usage={usage} onSelect={setEditing}>
+            <SpendingStatus {...usage} />
+          </UsageRow>
+        ))}
+        {uncategorized > 0 && (
+          <li className="flex min-h-touch items-center justify-between gap-4 px-4 py-2.5">
+            <span>Tanpa kategori</span>
+            <span className="text-ink-secondary tabular-nums">{formatRupiah(uncategorized)}</span>
+          </li>
+        )}
+      </Group>
+
+      <Group title="Tagihan tetap">
+        {bills.map((usage) => (
+          <UsageRow key={usage.category.id} usage={usage} onSelect={setEditing}>
+            <BillStatus {...usage} />
+          </UsageRow>
+        ))}
+        {bills.length === 0 && (
+          <li className="px-4 py-3 text-ink-secondary">
+            Belum ada. Pilih kategori di atas, lalu tandai sebagai tagihan tetap.
+          </li>
+        )}
+      </Group>
+
+      <Sheet title={editing?.name ?? ''} open={editing !== null} onClose={close}>
+        {editing && <CategoryForm category={editing} onDone={close} />}
+      </Sheet>
     </Page>
   )
+}
+
+function BudgetSummary() {
+  const { categories, transactions, today } = useStore()
+  const { budget, remaining } = monthlySpending(categories, transactions, today)
+  if (budget === 0) return 'Belum ada batas belanja. Pilih kategori untuk mengisinya.'
+  if (remaining < 0) return `Lewat ${formatRupiah(-remaining)} dari anggaran ${formatRupiah(budget)}.`
+  return `Sisa ${formatRupiah(remaining)} dari ${formatRupiah(budget)}.`
+}
+
+function UsageRow({
+  usage: { category, spent },
+  onSelect,
+  children,
+}: {
+  usage: CategoryUsage
+  onSelect: (category: Category) => void
+  children: ReactNode
+}) {
+  const limit = category.monthlyLimit
+  return (
+    <li>
+      <button type="button" onClick={() => onSelect(category)} className={`${rowClass} flex-col items-stretch! gap-2!`}>
+        <span className="flex flex-wrap items-baseline justify-between gap-x-4">
+          <span>{category.name}</span>
+          <span className="tabular-nums">{children}</span>
+        </span>
+        {limit !== null && !category.isFixed && <UsageBar share={spent / limit} isOver={spent > limit} />}
+        <span className="text-caption text-ink-secondary tabular-nums">
+          {limit === null
+            ? `Terpakai ${formatRupiah(spent)}`
+            : `${formatRupiah(spent)} dari ${formatRupiah(limit)}`}
+        </span>
+      </button>
+    </li>
+  )
+}
+
+function SpendingStatus({ category: { monthlyLimit }, spent }: CategoryUsage) {
+  if (monthlyLimit === null) return <span className="text-ink-secondary">belum ada batas</span>
+  if (spent > monthlyLimit) return <Over amount={spent - monthlyLimit} />
+  return <span className="text-ink-secondary">sisa {formatRupiah(monthlyLimit - spent)}</span>
+}
+
+function BillStatus({ category: { monthlyLimit }, spent }: CategoryUsage) {
+  if (spent === 0) return <span className="font-semibold">belum dibayar</span>
+  if (monthlyLimit !== null && spent > monthlyLimit) return <Over amount={spent - monthlyLimit} />
+  const isPartial = monthlyLimit !== null && spent < monthlyLimit
+  return <span className="text-ink-secondary">{isPartial ? 'dibayar sebagian' : 'lunas'}</span>
+}
+
+function Over({ amount }: { amount: number }) {
+  return <span className="font-semibold text-danger">lewat {formatRupiah(amount)}</span>
 }
