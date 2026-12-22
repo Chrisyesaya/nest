@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Outlet } from 'react-router'
 import { Sheet } from './Sheet'
 import { TabBar } from './TabBar'
+import { TransactionForm } from './TransactionForm'
 
 export function Layout() {
   const [isAdding, setIsAdding] = useState(false)
@@ -15,7 +16,7 @@ export function Layout() {
         <button
           type="button"
           onClick={() => setIsAdding(true)}
-          className="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] flex size-14 items-center justify-center rounded-full bg-accent font-semibold text-surface md:static md:h-auto md:min-h-touch md:w-full md:rounded-group"
+          className="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] flex size-14 items-center justify-center rounded-full bg-accent font-semibold text-surface hover:opacity-90 active:opacity-80 md:static md:h-auto md:min-h-touch md:w-full md:rounded-group"
         >
           <svg
             aria-hidden
@@ -35,13 +36,14 @@ export function Layout() {
       <main className="px-4 pt-[calc(2.5rem+env(safe-area-inset-top))] pb-[calc(9rem+env(safe-area-inset-bottom))] md:ml-60 md:px-10 md:pb-10">
         <div className="mx-auto max-w-2xl">
           <Outlet />
+          <p className="mt-8 px-4 text-center text-caption text-ink-secondary">
+            Mode demo. Semua data ini contoh, dan kembali seperti semula saat halaman dimuat ulang.
+          </p>
         </div>
       </main>
 
       <Sheet title="Catat" open={isAdding} onClose={() => setIsAdding(false)}>
-        <p className="rounded-group bg-surface p-4 text-ink-secondary">
-          Formulir catat akan tampil di sini.
-        </p>
+        <TransactionForm onDone={() => setIsAdding(false)} />
       </Sheet>
     </>
   )
