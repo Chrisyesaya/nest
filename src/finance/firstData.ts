@@ -1,17 +1,19 @@
+import { addDays, payPeriod } from './date'
 import type { AmountInput } from './rupiah'
-import type { Category, NestData } from './types'
-
-/** Yang diisi pengguna baru sebelum mulai mencatat. */
-export type FirstData = Omit<NestData, 'transactions'>
+import type { Category, LocalDate, NestData, Transaction } from './types'
 
 export type FirstDraft = {
   accounts: { id: string; name: string; balance: AmountInput }[]
   payday: number | null
   /** Batas per id kategori. */
   limits: Record<string, AmountInput>
+  /** Belanja sejak gajian terakhir sampai kemarin. */
+  spent: AmountInput
+  /** Dibuat saat formulir dibuka, dipakai kalau spent diisi. */
+  spentId: string
 }
 
-/** Pesan per isian: id akun, id kategori, atau "payday". */
+/** Pesan per isian: id akun, id kategori, "payday", atau "spent". */
 export type FirstErrors = Record<string, string>
 
 /**
@@ -19,9 +21,11 @@ export type FirstErrors = Record<string, string>
  * tagihan "belum dibayar" yang sebenarnya tidak dipunyai pengguna.
  */
 export function checkFirstData(
-  { accounts, payday, limits }: FirstDraft,
+  { accounts, payday, limits, spent, spentId }: FirstDraft,
   categories: Category[],
-): { ok: true; data: FirstData } | { ok: false; errors: FirstErrors } {
+  now: Date,
+  today: LocalDate,
+): { ok: true; data: NestData } | { ok: false; errors: FirstErrors } {
   const errors: FirstErrors = {}
 
   const filled = accounts.filter(({ name, balance }) => name.trim() !== '' || balance !== null)
@@ -39,16 +43,40 @@ export function checkFirstData(
     if (id in limits && limits[id] === undefined) errors[id] = 'Tulis nominalnya, misalnya 500rb.'
   }
   if (payday === null) errors.payday = 'Pilih tanggal gajianmu.'
+  if (spent === undefined) errors.spent = 'Tulis nominalnya, misalnya 500rb.'
 
   if (payday === null || Object.keys(errors).length > 0) return { ok: false, errors }
+  // Di hari gajian belum ada yang terpakai, jadi isiannya tidak ditampilkan dan tidak dihitung.
+  const spentBefore = spent && today > payPeriod(today, payday).start ? spent : 0
   return {
     ok: true,
     data: {
       payday,
-      accounts: filled.map(({ id, name, balance }) => ({ id, name: name.trim(), openingBalance: balance ?? 0 })),
+      accounts: filled.map(({ id, name, balance }, index) => ({
+        id,
+        name: name.trim(),
+        // Saldo yang diisi sudah berkurang oleh belanja itu, jadi saldo awalnya ditambah lagi.
+        openingBalance: (balance ?? 0) + (index === 0 ? spentBefore : 0),
+      })),
+      transactions: spentBefore ? [spentBeforeNest(spentId, spentBefore, filled[0]!.id, now, today)] : [],
       categories: categories
         .map((category) => ({ ...category, monthlyLimit: limits[category.id] ?? null }))
         .filter(({ isFixed, monthlyLimit }) => !isFixed || monthlyLimit !== null),
     },
+  }
+}
+
+/** Satu pengeluaran tanpa kategori, supaya jatah pertama tidak terlalu besar. Bisa diubah seperti yang lain. */
+function spentBeforeNest(id: string, amount: number, accountId: string, now: Date, today: LocalDate): Transaction {
+  return {
+    id,
+    type: 'expense',
+    amount,
+    date: addDays(today, -1),
+    note: 'Sebelum memakai Nest',
+    accountId,
+    toAccountId: null,
+    categoryId: null,
+    createdAt: now.toISOString(),
   }
 }
