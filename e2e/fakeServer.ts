@@ -76,7 +76,8 @@ export class FakeServer {
     }
     if (name === 'start_using_nest') {
       if (this.payday !== null) return { status: 409, body: { code: '23505', message: 'duplicate key' } }
-      Object.assign(this, { payday: body.payday, accounts: body.accounts, categories: body.categories })
+      const { payday, accounts, categories, transactions } = body
+      Object.assign(this, { payday, accounts, categories, transactions })
       return { status: 204 }
     }
     if (name === 'delete_my_data') {

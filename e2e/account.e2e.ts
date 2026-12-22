@@ -249,6 +249,8 @@ test('pengguna baru mengisi satu formulir lalu langsung melihat jatahnya', async
   await page.getByLabel('Makan & minum').fill('1,5jt')
   await page.getByLabel('Kos').fill('1,2jt')
   await expect(page.getByText('Rp500.000')).toBeVisible()
+  await page.getByLabel('Terpakai sejak 25 Nov').fill('900rb')
+  await expect(page.getByText('Rp200.000')).toBeVisible()
 
   server.trouble = 'lost-response'
   await page.getByRole('button', { name: 'Mulai pakai Nest' }).click()
@@ -257,8 +259,10 @@ test('pengguna baru mengisi satu formulir lalu langsung melihat jatahnya', async
   await page.getByRole('button', { name: 'Mulai pakai Nest' }).click()
 
   await expect(panel(page)).toContainText('Masih aman dipakai')
-  await expect(panel(page)).toContainText('Rp500.000')
-  expect(server.accounts.map(({ name, opening_balance }) => [name, opening_balance])).toEqual([['Tunai', 0], ['BCA', 4_250_000]])
+  await expect(panel(page)).toContainText('Rp200.000')
+  // Saldonya tetap yang diisi pengguna: Rp4.250.000.
+  await expect(page.locator('dl', { hasText: 'Total saldo' })).toContainText('Rp4.250.000')
+  expect(server.transactions).toHaveLength(1)
   expect(server.categories.filter(({ is_fixed }) => is_fixed).map(({ name }) => name)).toEqual(['Kos'])
 })
 
