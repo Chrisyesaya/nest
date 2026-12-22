@@ -1,1 +1,45 @@
 @import 'tailwindcss';
+
+/* Satu-satunya tempat warna, huruf, dan ukuran. Nilainya dari docs/PRD.md, bagian Tampilan. */
+@theme {
+  /* Warna dan ukuran bawaan Tailwind dihapus supaya hanya token Nest yang bisa dipakai. */
+  --color-*: initial;
+  --color-canvas: #f2f2f7;
+  --color-surface: #ffffff;
+  --color-ink: #1c1c1e;
+  --color-ink-secondary: #636366;
+  --color-separator: #d1d1d6;
+  --color-accent: #0b7a75;
+  --color-danger: #c9342b;
+
+  /* San Francisco di iPhone dan Mac, Geist di perangkat lain. */
+  --font-sans: -apple-system, 'Geist Variable', sans-serif;
+
+  /* rem, bukan px, supaya ikut membesar saat ukuran huruf perangkat diperbesar. */
+  --text-*: initial;
+  --text-allowance: 3.5rem; /* 56 px, hanya untuk jatah harian */
+  --text-allowance--line-height: 1.1;
+  --text-title: 2.125rem; /* 34 px */
+  --text-title--line-height: 1.2;
+  --text-body: 1.0625rem; /* 17 px */
+  --text-body--line-height: 1.4;
+  --text-caption: 0.8125rem; /* 13 px */
+  --text-caption--line-height: 1.4;
+
+  --radius-*: initial;
+  --radius-group: 12px;
+  --radius-full: 9999px;
+
+  /* Area tekan minimal: min-h-touch, min-w-touch. */
+  --spacing-touch: 44px;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-body text-ink antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}
