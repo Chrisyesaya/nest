@@ -53,6 +53,8 @@ test.describe('sesudah masuk', () => {
   test.beforeEach(async ({ page }) => signIn(page))
 
   test('transaksi tersimpan di server dan tetap ada setelah dimuat ulang', async ({ page }) => {
+    const problems: string[] = []
+    page.on('console', (message) => ['error', 'warning'].includes(message.type()) && problems.push(message.text()))
     await page.goto('/')
     await expect(panel(page)).toContainText('Rp1.000.000')
     await openForm(page, 'kopi 25rb gopay')
@@ -62,6 +64,7 @@ test.describe('sesudah masuk', () => {
 
     await page.reload()
     await expect(panel(page)).toContainText('Rp975.000')
+    expect(problems).toEqual([])
   })
 
   test('selama menyimpan tombolnya terkunci, dan kabar berhasil baru muncul sesudahnya', async ({ page }) => {

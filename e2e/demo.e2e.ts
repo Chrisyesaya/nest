@@ -120,6 +120,7 @@ test('halaman tidak bisa digeser ke samping dan konsolnya bersih', async ({ page
   const problems: string[] = []
   page.on('console', (message) => ['error', 'warning'].includes(message.type()) && problems.push(message.text()))
   page.on('pageerror', (error) => problems.push(error.message))
+  await page.reload()
   for (const name of ['Transaksi', 'Anggaran', 'Laporan', 'Hari ini']) {
     await openTab(page, name)
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
