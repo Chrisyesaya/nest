@@ -1,8 +1,11 @@
 import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import { App } from './App'
 import { tabs } from './tabs'
+
+// Hanya ada di browser. Kabar versi baru diuji di e2e/pwa.e2e.ts.
+vi.mock('virtual:pwa-register', () => ({ registerSW: () => async () => {} }))
 
 function render(path: string) {
   return renderToString(

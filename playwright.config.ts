@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test'
 import { SERVER_URL } from './e2e/fakeServer'
 
 const port = 4173
-const outDir = 'dist-e2e'
+export const outDir = 'dist-e2e'
 
 /** Alur utama di browser sungguhan, dengan hasil build yang sama seperti yang dirilis. */
 export default defineConfig({

@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from 'react-router'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { Layout } from './components/Layout'
 import { Loading } from './components/Loading'
+import { NewVersionNotice } from './components/NewVersionNotice'
 import { ToastProvider } from './components/Toast'
 import { SettingsPage } from './pages/SettingsPage'
 import { DemoStore } from './store/DemoStore'
@@ -14,6 +15,7 @@ const AccountApp = lazy(() => import('./AccountApp'))
 export function App({ isDemo }: { isDemo: boolean }) {
   const screens = (
     <ToastProvider>
+      <NewVersionNotice />
       <Routes>
         <Route element={<Layout />}>
           {tabs.map(({ path, Page }) => (

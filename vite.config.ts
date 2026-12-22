@@ -15,9 +15,9 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
       VitePWA({
-        // Versi baru dipakai setelah semua jendela Nest ditutup, jadi layar yang sedang dibuka tidak pernah berganti di tengah jalan.
+        // Versi baru menunggu sampai pengguna memilihnya, lihat src/newVersion.ts.
         registerType: 'prompt',
-        injectRegister: 'script-defer',
+        injectRegister: false,
         manifest: {
           name: 'Nest',
           short_name: 'Nest',
