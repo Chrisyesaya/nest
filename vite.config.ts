@@ -40,6 +40,8 @@ export default defineConfig(({ mode }) => {
         },
       }),
     ],
+    // Font kecil tidak disisipkan ke CSS, karena header keamanannya menolak font selain dari berkas sendiri.
+    build: { assetsInlineLimit: 0 },
     // Header keamanan yang sama dengan di Vercel, supaya ikut diuji sebelum dirilis.
     preview: { headers: Object.fromEntries(vercel.headers[0]!.headers.map(({ key, value }) => [key, value])) },
   }
