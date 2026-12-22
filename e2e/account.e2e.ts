@@ -402,6 +402,42 @@ test.describe('pengaturan', () => {
     expect(server.accounts).toHaveLength(2)
   })
 
+  test('saldo yang dicocokkan tetap tepat walaupun ada transaksi baru dari HP yang belum terlihat', async ({ page }) => {
+    await openSettings(page)
+    await page.getByRole('button', { name: /^BCA/ }).click()
+    await expect(page.getByLabel('Saldo sekarang')).toHaveValue('Rp5.000.000')
+
+    // Laptopnya dibiarkan terbuka, sementara di HP dicatat belanja Rp100.000. Di aplikasi bank sisanya Rp4.900.000.
+    server.transactions.push({
+      id: 'b0000000-0000-4000-8000-000000000001',
+      type: 'expense',
+      amount: 100_000,
+      date: '2026-12-22',
+      note: 'Dari HP',
+      account_id: server.accounts[0]!.id,
+      to_account_id: null,
+      category_id: null,
+      created_at: '2026-12-22T02:00:00+00:00',
+    })
+    await page.getByLabel('Saldo sekarang').fill('4,9jt')
+    await page.getByRole('button', { name: 'Simpan' }).click()
+    await expect(page.getByRole('status')).toContainText('BCA diubah')
+
+    await page.reload()
+    await openSettings(page)
+    await expect(page.getByRole('button', { name: /^BCA/ })).toContainText('Rp4.900.000')
+  })
+
+  test('jendela yang terlihat terus ikut diperbarui saat diklik lagi', async ({ page }) => {
+    // Berpindah ke jendela lain di laptop tidak menyembunyikan halamannya, jadi browser tidak memberi kabar lewat visibilitychange.
+    const now = await page.evaluate(() => Date.now())
+    await page.clock.setSystemTime(now + 60_000)
+    server.accounts[0]!.opening_balance = 4_000_000
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+    await openSettings(page)
+    await expect(page.getByRole('button', { name: /^BCA/ })).toContainText('Rp4.000.000')
+  })
+
   test('mengganti nama akun tidak menyentuh saldonya, walaupun datanya baru diperbarui', async ({ page }) => {
     await openSettings(page)
     server.transactions.push({

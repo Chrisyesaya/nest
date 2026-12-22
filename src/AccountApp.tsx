@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { type ReactNode, useEffect } from 'react'
 import { Loading } from './components/Loading'
 import { LoadFailed } from './components/LoadFailed'
@@ -17,6 +17,17 @@ const queryClient = new QueryClient({
       refetchOnReconnect: true,
     },
   },
+})
+
+// Jendela yang terlihat terus di sebelah jendela lain tidak pernah dianggap "dibuka lagi" oleh browser.
+focusManager.setEventListener((onFocus) => {
+  const refresh = () => onFocus()
+  window.addEventListener('visibilitychange', refresh)
+  window.addEventListener('focus', refresh)
+  return () => {
+    window.removeEventListener('visibilitychange', refresh)
+    window.removeEventListener('focus', refresh)
+  }
 })
 
 /** Nest dengan akun sungguhan. Dimuat terpisah, jadi demo tidak membawa kode yang mengakses data pengguna. */

@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { Loading } from '../components/Loading'
 import { LoadFailed } from '../components/LoadFailed'
-import { reasonOf } from '../failure'
+import { Failure, reasonOf } from '../failure'
 import { changes } from '../finance/changes'
 import type { NestData } from '../finance/types'
 import { StartPage } from '../pages/StartPage'
@@ -86,6 +86,11 @@ export function AccountStore({
         today,
         user: { email: user.email ?? '', photoUrl: user.user_metadata.avatar_url, signOut },
         refreshProblem: error && !isFetching ? { reason: reasonOf(error), retry: () => void refetch() } : null,
+        loadLatest: async () => {
+          const { data: latest } = await refetch({ throwOnError: true })
+          if (!latest) throw new Failure('Datanya sudah dihapus di perangkat lain.')
+          return latest
+        },
         deleteEverything: async () => {
           try {
             await deleteEverything()
