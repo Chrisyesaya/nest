@@ -1,9 +1,137 @@
+import { type ComponentProps, useState } from 'react'
+import { useSearchParams } from 'react-router'
+import { Group } from '../components/Group'
 import { Page } from '../components/Page'
+import { TransactionRows, useTransactionEditor } from '../components/TransactionRows'
+import { filterTransactions, UNCATEGORIZED } from '../finance/filter'
+import { formatDay, formatMonth } from '../format'
+import { useStore } from '../store'
 
+const PAGE_SIZE = 50
+
+/** Filter disimpan di alamat, supaya Laporan bisa membuka transaksi dari satu kategori. */
 export function TransactionsPage() {
+  const { accounts, categories, transactions, today } = useStore()
+  const { edit, sheet } = useTransactionEditor()
+  const [params, setParams] = useSearchParams()
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
+
+  const get = (name: string) => params.get(name) ?? ''
+  const set = (name: string, value: string) => {
+    setVisibleCount(PAGE_SIZE)
+    setParams(
+      (current) => {
+        if (value) current.set(name, value)
+        else current.delete(name)
+        return current
+      },
+      { replace: true },
+    )
+  }
+
+  const found = filterTransactions(transactions, categories, {
+    text: get('cari'),
+    category: get('kategori'),
+    accountId: get('akun'),
+    month: get('bulan'),
+  })
+  const months = [...new Set(transactions.map(({ date }) => date.slice(0, 7)))].sort().reverse()
+  const days = Map.groupBy(found.slice(0, visibleCount), ({ date }) => date)
+  const isFiltered = params.size > 0
+
   return (
     <Page title="Transaksi">
-      <p className="rounded-group bg-surface p-4 text-ink-secondary">Daftar transaksimu akan tampil di sini.</p>
+      <input
+        type="search"
+        value={get('cari')}
+        onChange={(event) => set('cari', event.target.value)}
+        aria-label="Cari transaksi"
+        placeholder="Cari catatan atau kategori"
+        className="min-h-touch w-full appearance-none rounded-group bg-surface px-4 placeholder:text-ink-secondary"
+      />
+      <div className="mt-2 grid grid-cols-3 gap-2">
+        <FilterSelect label="Kategori" value={get('kategori')} onChange={(event) => set('kategori', event.target.value)}>
+          <option value="">Kategori</option>
+          {categories.map(({ id, name }) => (
+            <option key={id} value={id}>
+              {name}
+            </option>
+          ))}
+          <option value={UNCATEGORIZED}>Tanpa kategori</option>
+          <option value="transfer">Transfer</option>
+        </FilterSelect>
+        <FilterSelect label="Akun" value={get('akun')} onChange={(event) => set('akun', event.target.value)}>
+          <option value="">Akun</option>
+          {accounts.map(({ id, name }) => (
+            <option key={id} value={id}>
+              {name}
+            </option>
+          ))}
+        </FilterSelect>
+        <FilterSelect label="Bulan" value={get('bulan')} onChange={(event) => set('bulan', event.target.value)}>
+          <option value="">Bulan</option>
+          {months.map((month) => (
+            <option key={month} value={month}>
+              {formatMonth(month)}
+            </option>
+          ))}
+        </FilterSelect>
+      </div>
+
+      {isFiltered && (
+        <div className="mt-2 flex items-center justify-between gap-4 px-4 text-caption">
+          <p role="status" className="text-ink-secondary">
+            {found.length} transaksi
+          </p>
+          <button
+            type="button"
+            onClick={() => setParams({}, { replace: true })}
+            className="min-h-touch font-semibold text-accent hover:opacity-80"
+          >
+            Hapus filter
+          </button>
+        </div>
+      )}
+
+      {/* key: baris hanya menutup dengan animasi saat dihapus, bukan saat filter berganti. */}
+      <div key={params.toString()}>
+        {[...days].map(([date, items]) => (
+          <Group
+            key={date}
+            title={`${formatDay(date, today)}${date > today ? ' · belum dihitung' : ''}`}
+          >
+            <TransactionRows transactions={items} onSelect={edit} />
+          </Group>
+        ))}
+      </div>
+
+      {found.length === 0 && (
+        <p className="mt-8 rounded-group bg-surface p-4 text-ink-secondary">
+          {isFiltered
+            ? 'Tidak ada transaksi yang cocok. Coba kata lain atau hapus filternya.'
+            : 'Belum ada transaksi. Tekan Catat, lalu ketik misalnya “kopi 25rb”.'}
+        </p>
+      )}
+      {found.length > visibleCount && (
+        <button
+          type="button"
+          onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+          className="mt-8 min-h-touch w-full rounded-group bg-surface px-4 font-semibold text-accent hover:bg-surface/60 active:bg-separator"
+        >
+          Tampilkan lebih banyak
+        </button>
+      )}
+      {sheet}
     </Page>
+  )
+}
+
+function FilterSelect({ label, ...props }: { label: string } & ComponentProps<'select'>) {
+  return (
+    <select
+      aria-label={`Filter ${label.toLowerCase()}`}
+      className={`min-h-touch min-w-0 cursor-pointer appearance-none truncate rounded-group bg-surface px-4 text-caption hover:bg-surface/60 ${props.value ? 'font-semibold' : 'text-ink-secondary'}`}
+      {...props}
+    />
   )
 }
