@@ -1,0 +1,32 @@
+/** Tanggal kalender di perangkat pengguna, ditulis YYYY-MM-DD. */
+export type LocalDate = string
+
+export type Account = {
+  id: string
+  name: string
+  openingBalance: number
+}
+
+export type Category = {
+  id: string
+  name: string
+  type: 'expense' | 'income'
+  monthlyLimit: number | null
+  /** Tagihan tetap, misalnya kos dan internet. */
+  isFixed: boolean
+  keywords: string[]
+}
+
+export type Transaction = {
+  id: string
+  type: 'expense' | 'income' | 'transfer'
+  /** Rupiah penuh, selalu lebih dari nol. Arahnya ditentukan oleh type. */
+  amount: number
+  date: LocalDate
+  note: string
+  accountId: string
+  /** Hanya untuk transfer. */
+  toAccountId: string | null
+  categoryId: string | null
+  createdAt: string
+}
