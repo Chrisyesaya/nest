@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
+import { SERVER_URL } from './e2e/fakeServer'
 
 const port = 4173
 const outDir = 'dist-e2e'
@@ -25,5 +26,7 @@ export default defineConfig({
   webServer: {
     command: `npx vite build --outDir ${outDir} && npx vite preview --outDir ${outDir} --port ${port} --strictPort`,
     port,
+    // Alamat ini tidak ada. Semua permintaannya dijawab oleh e2e/fakeServer.ts.
+    env: { VITE_SUPABASE_URL: SERVER_URL, VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_tes' },
   },
 })

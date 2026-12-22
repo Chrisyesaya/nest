@@ -1,0 +1,139 @@
+import type { Page, Route } from '@playwright/test'
+import type { AccountRow, CategoryRow, TransactionRow } from '../src/server/rows'
+
+export const SERVER_URL = 'https://nest-tes.supabase.co'
+const SESSION_KEY = 'nest-session'
+const HEADERS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-expose-headers': '*' }
+
+type Row = { id: string }
+type Trouble =
+  /** Tidak sampai ke server. */
+  | 'offline'
+  /** Tersimpan di server, tapi balasannya tidak sampai. */
+  | 'lost-response'
+  /** Server menjawab dengan error. */
+  | 'broken'
+
+/**
+ * Meniru Supabase seperlunya untuk menguji layar: sesi, empat tabel, dan dua fungsi. Aturan akses dan
+ * datanya diuji di PostgreSQL sungguhan, lihat supabase/schema.test.ts.
+ */
+export class FakeServer {
+  payday: number | null = 25
+  accounts: AccountRow[] = [
+    { id: 'a0000000-0000-4000-8000-000000000001', name: 'BCA', opening_balance: 5_000_000 },
+    { id: 'a0000000-0000-4000-8000-000000000002', name: 'GoPay', opening_balance: 200_000 },
+  ]
+  categories: CategoryRow[] = [
+    { id: 'c0000000-0000-4000-8000-000000000001', name: 'Makan & minum', type: 'expense', monthly_limit: 3_000_000, is_fixed: false, keywords: ['kopi'] },
+    { id: 'c0000000-0000-4000-8000-000000000002', name: 'Gaji', type: 'income', monthly_limit: null, is_fixed: false, keywords: ['gaji'] },
+  ]
+  transactions: TransactionRow[] = []
+
+  /** Gangguan untuk permintaan menyimpan atau memuat berikutnya, sampai dikosongkan lagi. */
+  trouble: Trouble | null = null
+  delayMs = 0
+  /** Apakah sesi yang lewat waktunya masih boleh diperpanjang. */
+  canRefresh = false
+  maxRows = 1000
+  /** Contoh isinya "POST /rest/v1/transactions". */
+  requests: string[] = []
+
+  async attach(page: Page) {
+    await page.route(`${SERVER_URL}/**`, (route) => this.answer(route))
+  }
+
+  private async answer(route: Route) {
+    const request = route.request()
+    const url = new URL(request.url())
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: HEADERS })
+    this.requests.push(`${request.method()} ${url.pathname}`)
+
+    if (this.delayMs > 0) await new Promise((resolve) => setTimeout(resolve, this.delayMs))
+    if (this.trouble === 'offline') return route.abort('internetdisconnected')
+    if (this.trouble === 'broken') return this.reply(route, 500, { code: 'XX000', message: 'rahasia internal' })
+
+    const answer = this.handle(request.method(), url, request.postDataJSON())
+    if (this.trouble === 'lost-response') return route.abort('timedout')
+    return this.reply(route, answer.status ?? 200, answer.body, answer.headers)
+  }
+
+  private reply(route: Route, status: number, body?: unknown, headers?: Record<string, string>) {
+    return route.fulfill({
+      status,
+      headers: { ...HEADERS, ...headers },
+      contentType: 'application/json',
+      body: body === undefined ? '' : JSON.stringify(body),
+    })
+  }
+
+  private handle(method: string, url: URL, body: any): { status?: number; body?: unknown; headers?: Record<string, string> } {
+    const name = url.pathname.split('/').at(-1)
+    if (url.pathname.startsWith('/auth/v1/')) {
+      if (name === 'token' && this.canRefresh) return { body: createSession(VALID_UNTIL) }
+      if (name === 'token') return { status: 400, body: { error_code: 'refresh_token_not_found', msg: 'Invalid Refresh Token' } }
+      return { status: 204 }
+    }
+    if (name === 'start_using_nest') {
+      if (this.payday !== null) return { status: 409, body: { code: '23505', message: 'duplicate key' } }
+      Object.assign(this, { payday: body.payday, accounts: body.accounts, categories: body.categories })
+      return { status: 204 }
+    }
+    if (name === 'delete_my_data') {
+      Object.assign(this, { payday: null, accounts: [], categories: [], transactions: [] })
+      return { status: 204 }
+    }
+    if (name === 'settings') {
+      if (method === 'POST') this.payday = body.payday
+      return { status: method === 'POST' ? 201 : 200, body: this.payday === null ? [] : [{ payday: this.payday }] }
+    }
+
+    const table = name as 'accounts' | 'categories' | 'transactions'
+    const rows = this[table] as Row[]
+    if (method === 'POST') {
+      Object.assign(this, { [table]: [...rows.filter(({ id }) => id !== body.id), body] })
+      return { status: 201 }
+    }
+    if (method === 'DELETE') {
+      const id = url.searchParams.get('id')!.replace('eq.', '')
+      if (table === 'accounts' && this.transactions.some((row) => row.account_id === id || row.to_account_id === id)) {
+        return { status: 409, body: { code: '23503', message: 'violates foreign key constraint' } }
+      }
+      Object.assign(this, { [table]: rows.filter((row) => row.id !== id) })
+      return { status: 204 }
+    }
+    if (table !== 'transactions') return { body: rows }
+    const after = url.searchParams.get('id')!.replace('gt.', '')
+    const matching = rows.filter(({ id }) => id > after).sort((a, b) => (a.id < b.id ? -1 : 1))
+    const page = matching.slice(0, Math.min(this.maxRows, Number(url.searchParams.get('limit'))))
+    return { body: page, headers: { 'content-range': `0-${page.length}/${matching.length}` } }
+  }
+}
+
+const VALID_UNTIL = Date.parse('2099-01-01') / 1000
+
+const createSession = (expiresAt: number) => ({
+  access_token: 'token-tes',
+  refresh_token: 'token-perpanjangan-tes',
+  token_type: 'bearer',
+  expires_in: 3600,
+  expires_at: expiresAt,
+  user: {
+    id: '00000000-0000-4000-8000-00000000000a',
+    email: 'pemilik@contoh.id',
+    user_metadata: {},
+    app_metadata: {},
+    aud: 'authenticated',
+    created_at: '2026-12-01T00:00:00Z',
+  },
+})
+
+/** Menaruh sesi di browser, seperti sesudah login Google. */
+export async function signIn(page: Page, { isExpired = false } = {}) {
+  const session = createSession(isExpired ? 1 : VALID_UNTIL)
+  // Hanya diisi sekali per tes, supaya keluar benar-benar menghapusnya.
+  await page.goto('/favicon.svg')
+  await page.evaluate(([key, value]) => localStorage.setItem(key!, value!), [SESSION_KEY, JSON.stringify(session)])
+}
+
+export const storedSession = (page: Page) => page.evaluate((key) => localStorage.getItem(key), SESSION_KEY)

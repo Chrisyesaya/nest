@@ -3,7 +3,7 @@ import { expect, type Page, test } from '@playwright/test'
 test.beforeEach(async ({ page }) => {
   // Tanggalnya dikunci supaya angka data contoh selalu sama.
   await page.clock.setFixedTime(new Date('2026-12-22T10:00:00+07:00'))
-  await page.goto('/')
+  await page.goto('/demo')
 })
 
 const panel = (page: Page) => page.locator('[data-panel]')
@@ -110,8 +110,8 @@ test('laporan membuka transaksi dari satu kategori di bulan yang sama', async ({
 })
 
 test('tiap alamat bisa dibuka langsung, dan alamat asing kembali ke awal', async ({ page }) => {
-  for (const [path, title] of [['/transaksi', 'Transaksi'], ['/anggaran', 'Anggaran'], ['/laporan', 'Laporan'], ['/tidak-ada', 'Hari ini']]) {
-    await page.goto(path!)
+  for (const [path, title] of [['transaksi', 'Transaksi'], ['anggaran', 'Anggaran'], ['laporan', 'Laporan'], ['tidak-ada', 'Hari ini']]) {
+    await page.goto(`/demo/${path}`)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title!)
   }
 })

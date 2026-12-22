@@ -1,0 +1,213 @@
+import { expect, type Page, test } from '@playwright/test'
+import { FakeServer, SERVER_URL, signIn, storedSession } from './fakeServer'
+
+let server: FakeServer
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-22T10:00:00+07:00'))
+  server = new FakeServer()
+  await server.attach(page)
+})
+
+const panel = (page: Page) => page.locator('[data-panel]')
+const refocus = (page: Page) => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })))
+
+async function openForm(page: Page, sentence: string) {
+  await page.getByRole('button', { name: 'Catat' }).click()
+  await page.getByLabel('Ketik transaksi dalam satu kalimat').fill(sentence)
+}
+
+test.describe('sebelum masuk', () => {
+  test('login Google memakai PKCE dan kembali ke Nest', async ({ page }) => {
+    await page.goto('/')
+    const [request] = await Promise.all([
+      page.waitForRequest((request) => request.url().startsWith(`${SERVER_URL}/auth/v1/authorize`)),
+      page.getByRole('button', { name: 'Masuk dengan Google' }).click(),
+    ])
+    const params = new URL(request.url()).searchParams
+    expect(params.get('provider')).toBe('google')
+    expect(params.get('redirect_to')).toBe(new URL(page.url()).origin)
+    expect(params.get('code_challenge_method')).toBe('s256')
+  })
+
+  test('akun selain pemiliknya diarahkan ke demo', async ({ page }) => {
+    await page.goto('/?error=access_denied&error_code=signup_disabled&error_description=Signups+not+allowed')
+    await expect(page.getByRole('alert')).toContainText('bukan pemilik Nest ini')
+    await expect(page).toHaveURL('/')
+    await page.getByRole('link', { name: 'Coba demonya dulu' }).click()
+    await expect(page.getByText('Mode demo.')).toBeVisible()
+  })
+
+  test('demo tidak pernah menghubungi server, walaupun sedang ada sesi', async ({ page }) => {
+    await signIn(page)
+    await page.goto('/demo')
+    await openForm(page, 'kopi 25rb')
+    await page.getByRole('button', { name: 'Simpan' }).click()
+    await expect(page.getByRole('status')).toContainText('dicatat')
+    expect(server.requests).toEqual([])
+  })
+})
+
+test.describe('sesudah masuk', () => {
+  test.beforeEach(async ({ page }) => signIn(page))
+
+  test('transaksi tersimpan di server dan tetap ada setelah dimuat ulang', async ({ page }) => {
+    await page.goto('/')
+    await expect(panel(page)).toContainText('Rp1.000.000')
+    await openForm(page, 'kopi 25rb gopay')
+    await page.getByRole('button', { name: 'Simpan' }).click()
+    await expect(panel(page)).toContainText('Rp975.000')
+    expect(server.transactions).toMatchObject([{ amount: 25_000, date: '2026-12-22', note: 'Kopi', account_id: server.accounts[1]!.id }])
+
+    await page.reload()
+    await expect(panel(page)).toContainText('Rp975.000')
+  })
+
+  test('selama menyimpan tombolnya terkunci, dan kabar berhasil baru muncul sesudahnya', async ({ page }) => {
+    await page.goto('/')
+    await expect(panel(page)).toContainText('Rp1.000.000')
+    server.delayMs = 1_000
+    await openForm(page, 'kopi 25rb')
+    await page.getByRole('button', { name: 'Simpan' }).dblclick()
+    const button = page.getByRole('button', { name: 'Menyimpan…' })
+    await expect(button).toHaveAttribute('aria-disabled', 'true')
+    await button.click({ force: true })
+    await expect(page.getByRole('status')).toBeEmpty()
+    await expect(page.getByRole('status')).toContainText('Kopi Rp25.000 dicatat')
+    expect(server.requests.filter((request) => request === 'POST /rest/v1/transactions')).toHaveLength(1)
+  })
+
+  for (const [trouble, reason, saved] of [
+    ['offline', 'Cek internetmu', 0],
+    ['broken', 'Server sedang bermasalah', 0],
+    ['lost-response', 'Cek internetmu', 1],
+  ] as const) {
+    test(`gagal menyimpan (${trouble}) tidak menghilangkan isian, dan mengulang tetap satu transaksi`, async ({ page }) => {
+      await page.goto('/')
+      await expect(panel(page)).toContainText('Rp1.000.000')
+      await openForm(page, 'kopi 25rb')
+      server.trouble = trouble
+      await page.getByRole('button', { name: 'Simpan' }).click()
+      await expect(page.getByRole('alert')).toContainText(`Belum tersimpan. ${reason}`)
+      await expect(page.getByRole('alert')).not.toContainText('rahasia')
+      await expect(page.getByLabel('Ketik transaksi dalam satu kalimat')).toHaveValue('kopi 25rb')
+      expect(server.transactions).toHaveLength(saved)
+
+      server.trouble = null
+      await page.getByRole('button', { name: 'Simpan' }).click()
+      await expect(page.getByText('Kopi Rp25.000 dicatat')).toBeVisible()
+      await expect(panel(page)).toContainText('Rp975.000')
+      expect(server.transactions).toHaveLength(1)
+    })
+  }
+
+  test('perubahan dari perangkat lain muncul saat aplikasi dibuka lagi', async ({ page }) => {
+    await page.goto('/')
+    await expect(panel(page)).toContainText('Rp1.000.000')
+    server.transactions.push({
+      id: 'b0000000-0000-4000-8000-000000000001',
+      type: 'expense',
+      amount: 100_000,
+      date: '2026-12-22',
+      note: 'Dari laptop',
+      account_id: server.accounts[0]!.id,
+      to_account_id: null,
+      category_id: null,
+      created_at: '2026-12-22T02:00:00+00:00',
+    })
+    await refocus(page)
+    await expect(panel(page)).toContainText('Rp900.000')
+    await expect(page.getByRole('button', { name: /Dari laptop/ })).toBeVisible()
+  })
+
+  test('data lama tetap terlihat dengan peringatan kalau gagal diperbarui', async ({ page }) => {
+    await page.goto('/')
+    await expect(panel(page)).toContainText('Rp1.000.000')
+    server.trouble = 'offline'
+    await refocus(page)
+    await expect(page.getByText('Data di layar mungkin belum terbaru.')).toBeVisible()
+    await expect(panel(page)).toContainText('Rp1.000.000')
+
+    server.trouble = null
+    await page.getByRole('button', { name: 'Coba lagi' }).click()
+    await expect(page.getByText('Data di layar mungkin belum terbaru.')).toBeHidden()
+  })
+
+  test('gagal memuat memberi alasan dan bisa dicoba lagi', async ({ page }) => {
+    server.trouble = 'offline'
+    await page.goto('/')
+    await expect(page.getByRole('alert')).toContainText('Datamu belum bisa dibuka')
+    server.trouble = null
+    await page.getByRole('button', { name: 'Coba lagi' }).click()
+    await expect(panel(page)).toContainText('Rp1.000.000')
+  })
+
+  test('transaksi yang banyak dimuat semua, walaupun server membatasi jumlah barisnya', async ({ page }) => {
+    server.maxRows = 100
+    server.transactions = Array.from({ length: 250 }, (_, index) => ({
+      id: `d0000000-0000-4000-8000-${String(index).padStart(12, '0')}`,
+      type: 'expense',
+      amount: 1_000,
+      date: '2026-12-22',
+      note: '',
+      account_id: server.accounts[0]!.id,
+      to_account_id: null,
+      category_id: null,
+      created_at: '2026-12-22T02:00:00+00:00',
+    }))
+    await page.goto('/')
+    await expect(panel(page)).toContainText('Rp750.000')
+  })
+
+  test('sesi yang berakhir kembali ke login dengan penjelasan', async ({ page }) => {
+    await signIn(page, { isExpired: true })
+    await page.goto('/')
+    await expect(page.getByRole('alert')).toContainText('Sesimu berakhir')
+    expect(await storedSession(page)).toBeNull()
+    expect(server.requests.filter((request) => request.includes('/rest/'))).toEqual([])
+  })
+
+  test('sesi yang belum bisa diperpanjang karena offline tidak dianggap berakhir', async ({ page }) => {
+    await signIn(page, { isExpired: true })
+    server.trouble = 'offline'
+    await page.goto('/')
+    await expect(page.getByRole('alert')).toContainText('Datamu belum bisa dibuka', { timeout: 10_000 })
+    expect(await storedSession(page)).not.toBeNull()
+
+    // Begitu tersambung lagi, tidak perlu masuk ulang.
+    server.trouble = null
+    server.canRefresh = true
+    await page.getByRole('button', { name: 'Coba lagi' }).click()
+    await expect(panel(page)).toContainText('Rp1.000.000')
+  })
+})
+
+test('pengguna baru mengisi satu formulir lalu langsung melihat jatahnya', async ({ page }) => {
+  Object.assign(server, { payday: null, accounts: [], categories: [] })
+  await signIn(page)
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mulai')
+
+  // Tanpa isian, yang kurang langsung ditunjukkan.
+  await page.getByRole('button', { name: 'Mulai pakai Nest' }).click()
+  await expect(page.getByText('Pilih tanggal gajianmu.')).toBeVisible()
+  await expect(page.getByLabel('Tiap tanggal')).toBeFocused()
+
+  await page.getByLabel('Nama akun 2').fill('BCA')
+  await page.getByLabel('Saldo BCA').fill('4,25jt')
+  await page.getByLabel('Tiap tanggal').selectOption('25')
+  await page.getByLabel('Makan & minum').fill('1,5jt')
+  await page.getByLabel('Kos').fill('1,2jt')
+  await expect(page.getByText('Rp500.000')).toBeVisible()
+
+  server.trouble = 'lost-response'
+  await page.getByRole('button', { name: 'Mulai pakai Nest' }).click()
+  await expect(page.getByRole('alert')).toContainText('Belum tersimpan')
+  server.trouble = null
+  await page.getByRole('button', { name: 'Mulai pakai Nest' }).click()
+
+  await expect(panel(page)).toContainText('Masih aman dipakai')
+  await expect(panel(page)).toContainText('Rp500.000')
+  expect(server.accounts.map(({ name, opening_balance }) => [name, opening_balance])).toEqual([['Tunai', 0], ['BCA', 4_250_000]])
+  expect(server.categories.filter(({ is_fixed }) => is_fixed).map(({ name }) => name)).toEqual(['Kos'])
+})
