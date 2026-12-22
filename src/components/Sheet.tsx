@@ -1,0 +1,68 @@
+import { AnimatePresence, motion } from 'motion/react'
+import { type ReactNode, useId, useLayoutEffect, useRef } from 'react'
+
+type SheetProps = { title: string; onClose: () => void; children: ReactNode }
+
+/** Sheet yang naik dari bawah, di atas layar yang sedang dibuka. */
+export function Sheet({ open, ...props }: SheetProps & { open: boolean }) {
+  return <AnimatePresence>{open && <SheetDialog {...props} />}</AnimatePresence>
+}
+
+function SheetDialog({ title, onClose, children }: SheetProps) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const titleId = useId()
+
+  // <dialog> bawaan browser sudah mengurus fokus, tombol Escape, dan halaman di belakangnya.
+  // close() sebelum dilepas mengembalikan fokus ke tombol yang membuka sheet.
+  useLayoutEffect(() => {
+    const dialog = ref.current!
+    dialog.showModal()
+    return () => dialog.close()
+  }, [])
+
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby={titleId}
+      onCancel={(event) => {
+        event.preventDefault() // biarkan animasi turun selesai dulu
+        onClose()
+      }}
+      onClose={(event) => {
+        if (!event.currentTarget.open) onClose()
+      }}
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-transparent text-ink backdrop:bg-transparent"
+    >
+      <motion.div
+        aria-hidden
+        onClick={onClose}
+        className="absolute inset-0 bg-ink/40"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.25 }}
+      />
+      <motion.div
+        className="absolute inset-x-0 bottom-0 mx-auto max-h-[90dvh] max-w-xl overflow-y-auto rounded-t-group bg-canvas px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+        initial={{ y: '100%' }}
+        animate={{ y: 0 }}
+        exit={{ y: '100%' }}
+        transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
+      >
+        <header className="grid grid-cols-[1fr_auto_1fr] items-center py-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="min-h-touch min-w-touch justify-self-start text-accent -outline-offset-2"
+          >
+            Tutup
+          </button>
+          <h2 id={titleId} className="font-semibold">
+            {title}
+          </h2>
+        </header>
+        {children}
+      </motion.div>
+    </dialog>
+  )
+}
