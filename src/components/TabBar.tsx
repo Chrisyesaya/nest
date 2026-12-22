@@ -7,7 +7,7 @@ export function TabBar() {
   return (
     <nav
       aria-label="Utama"
-      className="fixed inset-x-0 bottom-0 border-t border-separator bg-surface pb-[env(safe-area-inset-bottom)] md:static md:border-0 md:bg-transparent md:pb-0"
+      className="fixed inset-x-0 bottom-0 z-10 border-t border-separator bg-surface pb-[env(safe-area-inset-bottom)] md:static md:border-0 md:bg-transparent md:pb-0"
     >
       <ul className="grid grid-cols-5 md:flex md:flex-col md:gap-1">
         {tabs.map(({ path, label, icon }) => (

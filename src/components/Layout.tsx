@@ -13,7 +13,7 @@ export function Layout() {
   return (
     <>
       {/* Di HP pembungkus ini tidak ikut tata letak; tombol Catat duduk di tengah tab bar. */}
-      <div className="max-md:contents md:fixed md:inset-y-0 md:left-0 md:flex md:w-60 md:flex-col md:gap-6 md:px-4 md:py-8">
+      <header className="max-md:contents md:fixed md:inset-y-0 md:left-0 md:flex md:w-60 md:flex-col md:gap-6 md:px-4 md:py-8">
         <p className="flex items-center gap-3 px-3 text-title font-bold max-md:hidden">
           <img src="/favicon.svg" alt="" className="size-8" />
           Nest
@@ -22,12 +22,12 @@ export function Layout() {
         <button
           type="button"
           onClick={() => setIsAdding(true)}
-          className="fixed bottom-[calc(2rem-24px+env(safe-area-inset-bottom))] left-1/2 flex size-action -translate-x-1/2 items-center justify-center gap-2 rounded-full bg-accent font-semibold text-surface hover:opacity-90 active:opacity-80 md:static md:h-auto md:min-h-13 md:w-full md:translate-x-0 md:rounded-group"
+          className="fixed bottom-[calc(2rem-24px+env(safe-area-inset-bottom))] left-1/2 z-10 flex size-action -translate-x-1/2 items-center justify-center gap-2 rounded-full bg-accent font-semibold text-surface hover:brightness-90 active:brightness-75 md:static md:h-auto md:min-h-13 md:w-full md:translate-x-0 md:rounded-group"
         >
           <Icon path="M12 5v14M5 12h14" />
           <span className="max-md:sr-only">Catat</span>
         </button>
-      </div>
+      </header>
 
       <main className="pb-[calc(6rem+env(safe-area-inset-bottom))] md:ml-60 md:min-h-dvh md:border-l md:border-separator md:pb-10">
         {refreshProblem && (
