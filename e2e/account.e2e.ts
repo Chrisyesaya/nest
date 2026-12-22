@@ -1,10 +1,11 @@
+import { readFileSync } from 'node:fs'
 import { expect, type Page, test } from '@playwright/test'
 import { FakeServer, SERVER_URL, signIn, storedSession } from './fakeServer'
 
 let server: FakeServer
 
 test.beforeEach(async ({ page }) => {
-  await page.clock.setFixedTime(new Date('2026-12-22T10:00:00+07:00'))
+  await page.clock.install({ time: new Date('2026-12-22T10:00:00+07:00') })
   server = new FakeServer()
   await server.attach(page)
 })
@@ -210,4 +211,92 @@ test('pengguna baru mengisi satu formulir lalu langsung melihat jatahnya', async
   await expect(panel(page)).toContainText('Rp500.000')
   expect(server.accounts.map(({ name, opening_balance }) => [name, opening_balance])).toEqual([['Tunai', 0], ['BCA', 4_250_000]])
   expect(server.categories.filter(({ is_fixed }) => is_fixed).map(({ name }) => name)).toEqual(['Kos'])
+})
+
+test.describe('pengaturan', () => {
+  test.beforeEach(async ({ page }) => {
+    await signIn(page)
+    await page.goto('/')
+    await expect(panel(page)).toContainText('Rp1.000.000')
+  })
+  const openSettings = (page: Page) => page.getByRole('link', { name: 'Pengaturan' }).click()
+
+  test('akun ditambah, dicocokkan saldonya, lalu dihapus', async ({ page }) => {
+    await openForm(page, 'kopi 25rb gopay')
+    await page.getByRole('button', { name: 'Simpan' }).click()
+    await expect(page.getByRole('status')).toContainText('dicatat')
+    await openSettings(page)
+
+    await page.getByRole('button', { name: 'Tambah akun' }).click()
+    await page.getByLabel('Nama').fill('gopay')
+    await page.getByRole('button', { name: 'Simpan' }).click()
+    await expect(page.getByText('Nama akun ini sudah ada.')).toBeVisible()
+    await page.getByLabel('Nama').fill('Dana')
+    await page.getByRole('button', { name: 'Simpan' }).click()
+    await expect(page.getByRole('button', { name: /^Dana/ })).toContainText('Rp0')
+
+    // GoPay tercatat Rp175.000, padahal di aplikasinya Rp180.000.
+    await page.getByRole('button', { name: /^GoPay/ }).click()
+    await expect(page.getByLabel('Saldo sekarang')).toHaveValue('Rp175.000')
+    await expect(page.getByText('masih punya transaksi')).toBeVisible()
+    await page.getByLabel('Saldo sekarang').fill('180rb')
+    await page.getByRole('button', { name: 'Simpan' }).click()
+    await expect(page.getByRole('button', { name: /^GoPay/ })).toContainText('Rp180.000')
+    expect(server.accounts.find(({ name }) => name === 'GoPay')!.opening_balance).toBe(205_000)
+    expect(server.transactions).toHaveLength(1)
+
+    await page.getByRole('button', { name: /^Dana/ }).click()
+    await page.getByRole('button', { name: 'Hapus akun' }).click()
+    await expect(page.getByRole('button', { name: /^Dana/ })).toHaveCount(0)
+    expect(server.accounts).toHaveLength(2)
+  })
+
+  test('tanggal gajian yang diubah menghitung ulang jatah', async ({ page }) => {
+    await openSettings(page)
+    await page.getByLabel('Tiap tanggal').selectOption('1')
+    await expect(page.getByRole('status')).toContainText('Gajian tiap tanggal 1')
+    expect(server.payday).toBe(1)
+    await page.getByRole('link', { name: 'Hari ini' }).click()
+    // 22 sampai 31 Desember: 10 hari.
+    await expect(panel(page)).toContainText('Rp300.000')
+  })
+
+  test('ekspor CSV berisi transaksi yang sama', async ({ page }) => {
+    await openForm(page, 'kopi 25rb gopay')
+    await page.getByRole('button', { name: 'Simpan' }).click()
+    await openSettings(page)
+    const [file] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Ekspor transaksi ke CSV' }).click(),
+    ])
+    expect(file.suggestedFilename()).toBe('nest-2026-12-22.csv')
+    expect(readFileSync(await file.path(), 'utf8')).toBe(
+      '\uFEFFTanggal,Jenis,Nominal,Kategori,Akun,Ke akun,Catatan\r\n2026-12-22,Pengeluaran,25000,Makan & minum,GoPay,,Kopi\r\n',
+    )
+  })
+
+  test('hapus semua data meminta persetujuan, lalu kembali ke isian pertama', async ({ page }) => {
+    await openSettings(page)
+    await page.getByRole('button', { name: 'Hapus semua data' }).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByRole('button', { name: 'Hapus semua data' }).click()
+    await expect(dialog.getByRole('alert').filter({ hasText: 'tidak bisa dikembalikan' })).toBeVisible()
+    await dialog.getByRole('button', { name: 'Batal' }).click()
+    expect(server.accounts).toHaveLength(2)
+
+    await dialog.getByRole('button', { name: 'Hapus semua data' }).click()
+    await dialog.getByRole('button', { name: 'Ya, hapus' }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mulai')
+    expect(server).toMatchObject({ payday: null, accounts: [], categories: [], transactions: [] })
+  })
+
+  test('keluar menghapus sesi dan datanya dari layar', async ({ page }) => {
+    await openSettings(page)
+    await page.getByRole('button', { name: 'Keluar' }).click()
+    await expect(page.getByRole('button', { name: 'Masuk dengan Google' })).toBeVisible()
+    await expect(page.getByRole('alert')).toHaveCount(0)
+    expect(await storedSession(page)).toBeNull()
+    await page.goBack()
+    await expect(page.getByText('BCA')).toHaveCount(0)
+  })
 })

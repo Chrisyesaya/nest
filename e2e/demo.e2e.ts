@@ -1,8 +1,8 @@
 import { expect, type Page, test } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
-  // Tanggalnya dikunci supaya angka data contoh selalu sama.
-  await page.clock.setFixedTime(new Date('2026-12-22T10:00:00+07:00'))
+  // Mulai dari tanggal yang sama supaya angka data contohnya tetap. Jamnya tetap berjalan, jadi animasinya ikut diuji.
+  await page.clock.install({ time: new Date('2026-12-22T10:00:00+07:00') })
   await page.goto('/demo')
 })
 
@@ -126,4 +126,45 @@ test('halaman tidak bisa digeser ke samping dan konsolnya bersih', async ({ page
     expect(overflow, name).toBe(0)
   }
   expect(problems).toEqual([])
+})
+
+test('kategori baru dikenali dari namanya, dan menghapusnya menjelaskan akibatnya', async ({ page }) => {
+  await openTab(page, 'Anggaran')
+  await page.getByRole('button', { name: 'Tambah kategori' }).click()
+  await page.getByLabel('Nama').fill('Kucing')
+  await page.getByLabel('Batas per bulan').fill('200rb')
+  await page.getByRole('button', { name: 'Simpan' }).click()
+  await record(page, 'pasir kucing 45rb')
+  await expect(page.getByRole('button', { name: /^Kucing/ })).toContainText('sisa Rp155.000')
+
+  await page.getByRole('button', { name: /^Kucing/ }).click()
+  await page.getByRole('button', { name: 'Hapus kategori' }).click()
+  await expect(page.getByText('1 transaksi di kategori ini akan menjadi tanpa kategori.')).toBeVisible()
+  await page.getByRole('button', { name: 'Ya, hapus' }).click()
+  await expect(page.getByRole('button', { name: /^Kucing/ })).toHaveCount(0)
+  await openTab(page, 'Transaksi')
+  await expect(page.getByRole('button', { name: /Pasir kucing/ })).toContainText('Tanpa kategori')
+})
+
+test('data demo yang berantakan bisa dikembalikan', async ({ page }) => {
+  await record(page, 'sepatu 900rb')
+  await expect(panel(page)).toContainText('Lewat dari jatah hari ini')
+  await page.getByRole('link', { name: 'Pengaturan' }).click()
+  await page.getByRole('button', { name: 'Hapus semua data' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Hapus semua data' }).click()
+  await openTab(page, 'Hari ini')
+  await expect(panel(page)).toContainText('Rp308.333')
+})
+
+test('sheet Catat naik dari bawah, bukan muncul begitu saja', async ({ page }) => {
+  await expect(panel(page)).toContainText('Rp308.333')
+  const firstTop = await page.evaluate(async () => {
+    const button = [...document.querySelectorAll('button')].find(({ textContent }) => textContent === 'Catat')!
+    button.click()
+    await new Promise(requestAnimationFrame)
+    return document.querySelector('dialog h2')!.getBoundingClientRect().top / innerHeight
+  })
+  expect(firstTop).toBeGreaterThan(0.9)
+  await expect(page.getByLabel('Ketik transaksi dalam satu kalimat')).toBeFocused()
+  await expect(page.getByRole('heading', { name: 'Catat', exact: true })).toBeInViewport()
 })
