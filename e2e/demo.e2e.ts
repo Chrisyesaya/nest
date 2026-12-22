@@ -168,3 +168,27 @@ test('sheet Catat naik dari bawah, bukan muncul begitu saja', async ({ page }) =
   await expect(page.getByLabel('Ketik transaksi dalam satu kalimat')).toBeFocused()
   await expect(page.getByRole('heading', { name: 'Catat', exact: true })).toBeInViewport()
 })
+
+test('tab bar tidak pernah tertutup isi halaman, termasuk di HP yang mendatar', async ({ page }) => {
+  await page.setViewportSize({ width: 667, height: 375 })
+  await expect(panel(page)).toContainText('Rp308.333')
+  const hidden = await page.evaluate(() =>
+    [...document.querySelectorAll('nav a')].filter((link) => {
+      const { x, y, width, height } = link.getBoundingClientRect()
+      return !link.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+    }).length,
+  )
+  expect(hidden).toBe(0)
+})
+
+test('huruf 200% tidak memotong nama atau membuat halaman bergeser', async ({ page }) => {
+  for (const path of ['', '/transaksi', '/anggaran', '/laporan', '/pengaturan']) {
+    await page.goto(`/demo${path}`)
+    await page.addStyleTag({ content: 'html { font-size: 200% !important }' })
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    expect(overflow, path).toBe(0)
+  }
+  // Nama akun masih di /pengaturan.
+  const name = page.getByText('GoPay', { exact: true })
+  expect(await name.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
+})
