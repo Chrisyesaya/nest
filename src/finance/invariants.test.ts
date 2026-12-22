@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { dailyAllowance } from './allowance'
 import { accountBalance, totalBalance } from './balance'
-import { addDays, daysLeftInMonth } from './date'
+import { addDays, countDays, payPeriod } from './date'
 import { accounts, category, transaction } from './fixtures'
 import { addTransaction } from './transactions'
 import type { Category, Transaction } from './types'
@@ -38,6 +38,7 @@ function forRandomData(
     categories: Category[]
     transactions: Transaction[]
     today: string
+    payday: number
     random: Random
   }) => void,
 ) {
@@ -51,6 +52,7 @@ function forRandomData(
       ],
       transactions: Array.from({ length: random(40) }, () => randomTransaction(random)),
       today: addDays('2028-01-15', random(75)),
+      payday: 1 + random(31),
       random,
     })
   }
@@ -70,14 +72,14 @@ test('total saldo = saldo awal + pemasukan - pengeluaran, transfer tidak berpeng
 })
 
 test('mengubah lalu mengembalikan, atau menghapus, sama dengan tidak pernah terjadi', () => {
-  forRandomData(({ categories, transactions, today, random }) => {
+  forRandomData(({ categories, transactions, today, payday, random }) => {
     const extra = randomTransaction(random)
     const added = addTransaction(transactions, extra)
     const edited = added.map((item) => (item.id === extra.id ? { ...item, amount: 1 } : item))
     const restored = edited.map((item) => (item.id === extra.id ? extra : item))
     const deleted = edited.filter((item) => item.id !== extra.id)
     const results = (list: Transaction[]) => [
-      dailyAllowance(categories, list, today),
+      dailyAllowance(categories, list, today, payday),
       ...accounts.map((account) => accountBalance(account, list, today)),
     ]
     expect(results(restored)).toEqual(results(added))
@@ -86,11 +88,11 @@ test('mengubah lalu mengembalikan, atau menghapus, sama dengan tidak pernah terj
 })
 
 test('urutan data dan kiriman ganda tidak mengubah hasil', () => {
-  forRandomData(({ categories, transactions, today }) => {
+  forRandomData(({ categories, transactions, today, payday }) => {
     const resent = [...transactions, ...transactions].reduce(addTransaction, [] as Transaction[])
     const reversed = resent.toReversed()
-    expect(dailyAllowance(categories, reversed, today)).toEqual(
-      dailyAllowance(categories, transactions, today),
+    expect(dailyAllowance(categories, reversed, today, payday)).toEqual(
+      dailyAllowance(categories, transactions, today, payday),
     )
     expect(totalBalance(accounts, reversed, today)).toBe(
       totalBalance(accounts, transactions, today),
@@ -99,21 +101,22 @@ test('urutan data dan kiriman ganda tidak mengubah hasil', () => {
 })
 
 test('transaksi masa depan tidak mengubah jatah dan saldo hari ini', () => {
-  forRandomData(({ categories, transactions, today }) => {
+  forRandomData(({ categories, transactions, today, payday }) => {
     const past = transactions.filter(({ date }) => date <= today)
-    expect(dailyAllowance(categories, transactions, today)).toEqual(
-      dailyAllowance(categories, past, today),
+    expect(dailyAllowance(categories, transactions, today, payday)).toEqual(
+      dailyAllowance(categories, past, today, payday),
     )
     expect(totalBalance(accounts, transactions, today)).toBe(totalBalance(accounts, past, today))
   })
 })
 
-test('belanja sebesar jatah setiap hari sampai akhir bulan menghabiskan anggaran, tepat', () => {
-  forRandomData(({ categories, today, random }) => {
-    let day = `${today.slice(0, 7)}-01`
+test('belanja sebesar jatah setiap hari sampai sebelum gajian menghabiskan anggaran, tepat', () => {
+  forRandomData(({ categories, today, payday, random }) => {
+    const period = payPeriod(today, payday)
+    let day = period.start
     let spent: Transaction[] = []
-    for (let left = daysLeftInMonth(day); left > 0; left--) {
-      const allowance = dailyAllowance(categories, spent, day)
+    for (let left = countDays(period); left > 0; left--) {
+      const allowance = dailyAllowance(categories, spent, day, payday)
       if (allowance.status !== 'available') throw new Error('jatah harus tersedia')
       expect(Number.isSafeInteger(allowance.amount)).toBe(true)
       expect(allowance.amount).toBeGreaterThanOrEqual(0)
@@ -126,15 +129,15 @@ test('belanja sebesar jatah setiap hari sampai akhir bulan menghabiskan anggaran
 })
 
 test('setiap rupiah belanja hari ini memotong jatah satu rupiah', () => {
-  forRandomData(({ categories, transactions, today }) => {
-    const before = dailyAllowance(categories, transactions, today)
-    const after = dailyAllowance(categories, [...transactions, transaction({ amount: 1, date: today })], today)
+  forRandomData(({ categories, transactions, today, payday }) => {
+    const before = dailyAllowance(categories, transactions, today, payday)
+    const after = dailyAllowance(categories, [...transactions, transaction({ amount: 1, date: today })], today, payday)
     if (before.status === 'available' && after.status === 'available') {
       expect(after.amount).toBe(before.amount - 1)
-    } else if (before.status === 'month-overspent' && after.status === 'month-overspent') {
+    } else if (before.status === 'period-overspent' && after.status === 'period-overspent') {
       expect(after.overspent).toBe(before.overspent + 1)
     } else {
-      expect(after).toEqual({ status: 'month-overspent', overspent: 1 })
+      expect(after).toEqual({ status: 'period-overspent', overspent: 1 })
     }
   })
 })

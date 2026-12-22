@@ -7,8 +7,8 @@ import { createDemoData } from './demoData'
 
 test('demo masuk akal kalau dibuka pada hari apa pun', () => {
   for (let today = '2027-01-01'; today < '2028-04-01'; today = addDays(today, 1)) {
-    const { accounts, categories, transactions } = createDemoData(today)
-    const allowance = dailyAllowance(categories, transactions, today)
+    const { accounts, categories, transactions, payday } = createDemoData(today)
+    const allowance = dailyAllowance(categories, transactions, today, payday)
     expect(allowance.status === 'available' && allowance.amount, today).toBeGreaterThan(0)
     for (const account of accounts) {
       expect(accountBalance(account, transactions, today), `${account.id} ${today}`).toBeGreaterThanOrEqual(0)

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { addDays, daysLeftInMonth, isSameMonth, isValidDate, toLocalDate } from './date'
+import { addDays, countDays, isValidDate, payPeriod, toLocalDate } from './date'
 
 afterEach(() => vi.unstubAllEnvs())
 
@@ -17,15 +17,31 @@ describe('tanggal mengikuti perangkat, bukan UTC', () => {
 })
 
 test.each([
-  ['2026-12-01', 31],
-  ['2026-12-31', 1],
-  ['2026-04-01', 30],
-  ['2026-02-01', 28],
-  ['2028-02-01', 29],
-  ['2028-02-29', 1],
-  ['2100-02-01', 28],
-])('sisa hari dari %s adalah %d', (date, days) => {
-  expect(daysLeftInMonth(date)).toBe(days)
+  ['2026-12-22', 1, '2026-12-01', '2026-12-31'],
+  ['2026-12-24', 25, '2026-11-25', '2026-12-24'],
+  ['2026-12-25', 25, '2026-12-25', '2027-01-24'],
+  ['2027-01-10', 25, '2026-12-25', '2027-01-24'],
+  // Gajian tanggal 31 mengikuti hari terakhir bulan yang lebih pendek.
+  ['2026-02-27', 31, '2026-01-31', '2026-02-27'],
+  ['2026-02-28', 31, '2026-02-28', '2026-03-30'],
+  ['2028-02-29', 30, '2028-02-29', '2028-03-29'],
+  ['2026-04-30', 31, '2026-04-30', '2026-05-30'],
+])('%s dengan gajian tanggal %d masuk periode %s sampai %s', (today, payday, start, end) => {
+  expect(payPeriod(today, payday)).toEqual({ start, end })
+})
+
+test('periode gajian selalu bersambung, tanpa hari yang hilang atau dobel', () => {
+  for (let payday = 1; payday <= 31; payday++) {
+    let { end } = payPeriod('2026-01-01', payday)
+    while (end < '2028-12-31') {
+      const next = payPeriod(addDays(end, 1), payday)
+      expect(next.start).toBe(addDays(end, 1))
+      expect(payPeriod(next.end, payday)).toEqual(next)
+      expect(countDays(next)).toBeGreaterThanOrEqual(28)
+      expect(countDays(next)).toBeLessThanOrEqual(31)
+      end = next.end
+    }
+  }
 })
 
 test.each([
@@ -35,11 +51,6 @@ test.each([
   ['2026-03-01', -1, '2026-02-28'],
 ])('%s ditambah %d hari menjadi %s', (date, days, result) => {
   expect(addDays(date, days)).toBe(result)
-})
-
-test('bulan yang sama di tahun lain bukan bulan yang sama', () => {
-  expect(isSameMonth('2026-12-01', '2026-12-31')).toBe(true)
-  expect(isSameMonth('2025-12-01', '2026-12-01')).toBe(false)
 })
 
 test('hanya tanggal yang benar-benar ada yang diterima', () => {

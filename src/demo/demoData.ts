@@ -5,7 +5,11 @@ export type NestData = {
   accounts: Account[]
   categories: Category[]
   transactions: Transaction[]
+  /** Tanggal gajian, 1 sampai 31. Jatah dihitung dari gajian ke gajian. */
+  payday: number
 }
+
+const PAYDAY = 25
 
 const accounts: Account[] = [
   { id: 'bca', name: 'BCA', openingBalance: 4_250_000 },
@@ -46,12 +50,12 @@ function entriesOn(date: LocalDate): Entry[] {
   const entries: Entry[] = []
   const add = (isDue: boolean, entry: Entry) => isDue && entries.push(entry)
 
-  add(day === 1, { note: 'Gaji', amount: 6_500_000, accountId: 'bca', type: 'income', categoryId: 'gaji' })
-  add(day === 2, { note: 'Kos', amount: 1_500_000, accountId: 'bca', categoryId: 'kos' })
+  add(day === PAYDAY, { note: 'Gaji', amount: 6_500_000, accountId: 'bca', type: 'income', categoryId: 'gaji' })
+  add(day === 26, { note: 'Kos', amount: 1_500_000, accountId: 'bca', categoryId: 'kos' })
   add(day % 7 === 2, { note: '', amount: 350_000, accountId: 'bca', type: 'transfer', toAccountId: 'gopay' })
   add(day % 10 === 3, { note: 'Tarik tunai', amount: 300_000, accountId: 'bca', type: 'transfer', toAccountId: 'tunai' })
-  add(day === 12, { note: 'Token listrik', amount: 200_000, accountId: 'bca', categoryId: 'listrik' })
-  add(day === 20, { note: 'Internet', amount: 350_000, accountId: 'bca', categoryId: 'internet' })
+  add(day === 5, { note: 'Token listrik', amount: 200_000, accountId: 'bca', categoryId: 'listrik' })
+  add(day === 27, { note: 'Internet', amount: 350_000, accountId: 'bca', categoryId: 'internet' })
   add(day === 16, { note: 'Cashback', amount: 25_000, accountId: 'gopay', type: 'income', categoryId: 'lainnya' })
   add(day % 6 === 4, { note: 'Bensin', amount: 40_000, accountId: 'tunai', categoryId: 'transport' })
   add(day % 9 === 8, { note: 'Ojek', amount: 18_000, accountId: 'gopay', categoryId: 'transport' })
@@ -87,5 +91,5 @@ export function createDemoData(today: LocalDate): NestData {
       }),
     )
   }
-  return { accounts, categories, transactions }
+  return { accounts, categories, transactions, payday: PAYDAY }
 }

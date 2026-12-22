@@ -1,4 +1,4 @@
-import type { LocalDate } from './types'
+import type { LocalDate, Period } from './types'
 
 /** Tanggal menurut jam perangkat. toISOString() tidak dipakai karena memakai UTC. */
 export function toLocalDate(moment: Date): LocalDate {
@@ -16,15 +16,30 @@ export function addDays(date: LocalDate, days: number): LocalDate {
   return formatParts(moved.getUTCFullYear(), moved.getUTCMonth() + 1, moved.getUTCDate())
 }
 
-/** Sisa hari dalam bulan ini, termasuk hari ini. */
-export function daysLeftInMonth(today: LocalDate): number {
-  const [year, month, day] = parts(today)
-  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate()
-  return daysInMonth - day + 1
+/** Banyaknya hari dalam rentang, termasuk hari pertama dan terakhir. */
+export function countDays({ start, end }: Period): number {
+  const utc = (date: LocalDate) => Date.parse(`${date}T00:00:00Z`)
+  return (utc(end) - utc(start)) / 86_400_000 + 1
 }
 
-export function isSameMonth(a: LocalDate, b: LocalDate): boolean {
-  return a.slice(0, 7) === b.slice(0, 7)
+/**
+ * Rentang dari gajian terakhir sampai sehari sebelum gajian berikutnya.
+ * Gajian tanggal 31 jatuh di hari terakhir pada bulan yang lebih pendek.
+ */
+export function payPeriod(today: LocalDate, payday: number): Period {
+  const [year, month] = parts(today)
+  const paydayIn = (monthNumber: number) => {
+    const lastDay = new Date(Date.UTC(year, monthNumber, 0))
+    return formatParts(
+      lastDay.getUTCFullYear(),
+      lastDay.getUTCMonth() + 1,
+      Math.min(payday, lastDay.getUTCDate()),
+    )
+  }
+  const isPaid = paydayIn(month) <= today
+  const start = paydayIn(isPaid ? month : month - 1)
+  const next = paydayIn(isPaid ? month + 1 : month)
+  return { start, end: addDays(next, -1) }
 }
 
 function parts(date: LocalDate): [year: number, month: number, day: number] {

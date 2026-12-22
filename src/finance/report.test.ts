@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { monthlySpending, spendingByDay } from './allowance'
+import { periodSpending, spendingByDay } from './allowance'
 import { categoryUsage } from './budget'
 import { filterTransactions, groupByDate, TRANSFERS, uncategorized } from './filter'
 import { category, transaction } from './fixtures'
@@ -41,16 +41,16 @@ test('laporan bulan lama tidak ikut berubah saat batas diubah', () => {
 })
 
 test('anggaran: pemakaian per kategori, tagihan terpisah, tanpa kategori tetap terlihat', () => {
-  const { spending, bills, uncategorized } = categoryUsage(categories, transactions, today)
+  const { spending, bills, uncategorized } = categoryUsage(categories, transactions, today, 1)
   expect(spending.map(({ spent }) => spent)).toEqual([50_000])
   expect(bills.map(({ spent }) => spent)).toEqual([1_530_000])
   expect(uncategorized).toBe(50_000)
 })
 
 test('angka di Hari ini, Anggaran, dan Laporan saling cocok', () => {
-  const { budget, remaining } = monthlySpending(categories, transactions, today)
-  const perDay = spendingByDay(categories, transactions, today)
-  const { spending, bills, uncategorized } = categoryUsage(categories, transactions, today)
+  const { budget, remaining } = periodSpending(categories, transactions, today, 1)
+  const perDay = spendingByDay(categories, transactions, today, 1)
+  const { spending, bills, uncategorized } = categoryUsage(categories, transactions, today, 1)
   const all = [...spending, ...bills].reduce((sum, { spent }) => sum + spent, uncategorized)
 
   expect(perDay).toHaveLength(10)

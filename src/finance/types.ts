@@ -1,6 +1,9 @@
 /** Tanggal kalender di perangkat pengguna, ditulis YYYY-MM-DD. */
 export type LocalDate = string
 
+/** Rentang tanggal, start dan end sama-sama termasuk. */
+export type Period = { start: LocalDate; end: LocalDate }
+
 export type Account = {
   id: string
   name: string

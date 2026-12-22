@@ -1,11 +1,11 @@
-import { daysLeftInMonth, isSameMonth } from './date'
+import { addDays, countDays, payPeriod } from './date'
 import type { Category, LocalDate, Transaction } from './types'
 
 export type Allowance =
   /** Belum ada batas belanja, tampilkan ajakan mengisinya. */
   | { status: 'no-budget' }
-  /** Anggaran sebulan sudah lewat sebesar overspent. */
-  | { status: 'month-overspent'; overspent: number }
+  /** Anggaran sampai gajian berikutnya sudah lewat sebesar overspent. */
+  | { status: 'period-overspent'; overspent: number }
   /** Jatah yang tersisa hari ini. Negatif berarti belanja hari ini melewati jatahnya. */
   | { status: 'available'; amount: number }
 
@@ -14,40 +14,43 @@ export function dailyAllowance(
   categories: Category[],
   transactions: Transaction[],
   today: LocalDate,
+  payday: number,
 ): Allowance {
-  const { budget, remaining } = monthlySpending(categories, transactions, today)
+  const { budget, remaining } = periodSpending(categories, transactions, today, payday)
   if (budget === 0) return { status: 'no-budget' }
-  if (remaining < 0) return { status: 'month-overspent', overspent: -remaining }
+  if (remaining < 0) return { status: 'period-overspent', overspent: -remaining }
 
-  const spentToday = spendingByDay(categories, transactions, today).at(-1) ?? 0
-  const share = Math.floor((remaining + spentToday) / daysLeftInMonth(today))
+  const spentToday = spendingByDay(categories, transactions, today, payday).at(-1) ?? 0
+  const share = Math.floor((remaining + spentToday) / countDays({ start: today, end: payPeriod(today, payday).end }))
   return { status: 'available', amount: share - spentToday }
 }
 
-/** Anggaran belanja bulan berjalan dan sisanya. Tagihan tetap tidak termasuk. */
-export function monthlySpending(
+/** Anggaran belanja sejak gajian terakhir dan sisanya. Tagihan tetap tidak termasuk. */
+export function periodSpending(
   categories: Category[],
   transactions: Transaction[],
   today: LocalDate,
+  payday: number,
 ): { budget: number; remaining: number } {
   const budget = categories
     .filter((category) => category.type === 'expense' && !category.isFixed)
     .reduce((total, category) => total + (category.monthlyLimit ?? 0), 0)
-  const spent = spendingAgainstBudget(categories, expensesThisMonth(transactions, today))
+  const spent = spendingAgainstBudget(categories, expensesInPeriod(transactions, today, payday))
   return { budget, remaining: budget - spent }
 }
 
-/** Belanja yang memotong jatah, dari tanggal 1 sampai hari ini. */
+/** Belanja yang memotong jatah, dari hari gajian terakhir sampai hari ini. */
 export function spendingByDay(
   categories: Category[],
   transactions: Transaction[],
   today: LocalDate,
+  payday: number,
 ): number[] {
-  const expenses = expensesThisMonth(transactions, today)
-  const month = today.slice(0, 8)
+  const expenses = expensesInPeriod(transactions, today, payday)
+  const { start } = payPeriod(today, payday)
   let spentBefore = 0
-  return Array.from({ length: Number(today.slice(8)) }, (_, index) => {
-    const day = month + String(index + 1).padStart(2, '0')
+  return Array.from({ length: countDays({ start, end: today }) }, (_, index) => {
+    const day = addDays(start, index)
     // Dihitung dari jumlah berjalan, karena kelebihan tagihan baru muncul setelah batasnya lewat.
     const spentSoFar = spendingAgainstBudget(
       categories,
@@ -59,9 +62,15 @@ export function spendingByDay(
   })
 }
 
-export function expensesThisMonth(transactions: Transaction[], today: LocalDate): Transaction[] {
+/** Pengeluaran sejak gajian terakhir sampai hari ini. */
+export function expensesInPeriod(
+  transactions: Transaction[],
+  today: LocalDate,
+  payday: number,
+): Transaction[] {
+  const { start } = payPeriod(today, payday)
   return transactions.filter(
-    ({ type, date }) => type === 'expense' && isSameMonth(date, today) && date <= today,
+    ({ type, date }) => type === 'expense' && date >= start && date <= today,
   )
 }
 
