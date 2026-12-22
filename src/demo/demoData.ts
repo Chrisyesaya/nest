@@ -1,5 +1,6 @@
 import { addDays } from '../finance/date'
-import type { Account, Category, LocalDate, NestData, Transaction } from '../finance/types'
+import { defaultCategories } from '../finance/defaultCategories'
+import type { Account, LocalDate, NestData, Transaction } from '../finance/types'
 
 const PAYDAY = 25
 
@@ -9,21 +10,17 @@ const accounts: Account[] = [
   { id: 'tunai', name: 'Tunai', openingBalance: 400_000 },
 ]
 
-const expense = { type: 'expense', isFixed: false } as const
-const bill = { type: 'expense', isFixed: true } as const
+const limits: Record<string, number> = {
+  makan: 1_900_000,
+  transport: 450_000,
+  belanja: 600_000,
+  hiburan: 120_000,
+  kos: 1_500_000,
+  internet: 350_000,
+  listrik: 200_000,
+}
 
-const categories: Category[] = [
-  { ...expense, id: 'makan', name: 'Makan & minum', monthlyLimit: 1_900_000, keywords: ['makan', 'kopi', 'nasi', 'sarapan', 'bakso', 'ayam', 'mie', 'teh', 'jajan', 'martabak'] },
-  { ...expense, id: 'transport', name: 'Transport', monthlyLimit: 450_000, keywords: ['bensin', 'parkir', 'ojek', 'tol', 'kereta', 'gojek', 'grab'] },
-  { ...expense, id: 'belanja', name: 'Belanja', monthlyLimit: 600_000, keywords: ['belanja', 'sabun', 'indomaret', 'alfamart', 'baju'] },
-  { ...expense, id: 'hiburan', name: 'Hiburan', monthlyLimit: 120_000, keywords: ['nonton', 'bioskop', 'game', 'buku'] },
-  { ...expense, id: 'kesehatan', name: 'Kesehatan', monthlyLimit: null, keywords: ['obat', 'dokter', 'vitamin'] },
-  { ...bill, id: 'kos', name: 'Kos', monthlyLimit: 1_500_000, keywords: ['kos'] },
-  { ...bill, id: 'internet', name: 'Internet', monthlyLimit: 350_000, keywords: ['internet', 'wifi'] },
-  { ...bill, id: 'listrik', name: 'Listrik', monthlyLimit: 200_000, keywords: ['listrik', 'token'] },
-  { id: 'gaji', name: 'Gaji', type: 'income', isFixed: false, monthlyLimit: null, keywords: ['gaji'] },
-  { id: 'lainnya', name: 'Pemasukan lain', type: 'income', isFixed: false, monthlyLimit: null, keywords: ['bonus', 'cashback', 'refund'] },
-]
+const categories = defaultCategories.map((category) => ({ ...category, monthlyLimit: limits[category.id] ?? null }))
 
 type Entry = Pick<Transaction, 'note' | 'amount' | 'accountId'> &
   Partial<Pick<Transaction, 'type' | 'categoryId' | 'toAccountId'>>
