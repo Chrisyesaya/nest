@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from 'react'
 import { CategoryForm } from '../components/CategoryForm'
 import { Group, rowClass } from '../components/Group'
-import { Page } from '../components/Page'
+import { Page, PanelFigure } from '../components/Page'
 import { Sheet } from '../components/Sheet'
 import { UsageBar } from '../components/UsageBar'
 import { periodSpending } from '../finance/allowance'
@@ -17,15 +17,30 @@ export function BudgetPage() {
   const [editing, setEditing] = useState<Category | null>(null)
   const { spending, bills, uncategorized } = categoryUsage(categories, transactions, today, payday)
   const { start, end } = payPeriod(today, payday)
+  const { budget, remaining } = periodSpending(categories, transactions, today, payday)
   const close = () => setEditing(null)
 
   return (
-    <Page title="Anggaran">
-      <p>
-        <BudgetSummary />
-      </p>
-      <p className="text-caption text-ink-secondary">{formatShortDate(start)} sampai {formatShortDate(end)}</p>
-
+    <Page
+      title="Anggaran"
+      isOver={budget > 0 && remaining < 0}
+      panel={
+        budget === 0 ? (
+          <p className="text-lead">Belum ada batas belanja. Pilih kategori untuk mengisinya.</p>
+        ) : (
+          <div className="flex flex-col gap-4">
+            <PanelFigure
+              label={remaining < 0 ? 'Lewat dari anggaran belanja' : 'Sisa anggaran belanja'}
+              detail={`dari ${formatRupiah(budget)}, ${formatShortDate(start)} sampai ${formatShortDate(end)}`}
+            >
+              {formatRupiah(Math.abs(remaining))}
+            </PanelFigure>
+            <UsageBar share={1 - remaining / budget} variant="panel" />
+          </div>
+        )
+      }
+    >
+      <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
       <Group title="Belanja harian">
         {spending.map((usage) => (
           <UsageRow key={usage.category.id} usage={usage} onSelect={setEditing}>
@@ -52,20 +67,13 @@ export function BudgetPage() {
           </li>
         )}
       </Group>
+      </div>
 
       <Sheet title={editing?.name ?? ''} open={editing !== null} onClose={close}>
         {editing && <CategoryForm category={editing} onDone={close} />}
       </Sheet>
     </Page>
   )
-}
-
-function BudgetSummary() {
-  const { categories, transactions, today, payday } = useStore()
-  const { budget, remaining } = periodSpending(categories, transactions, today, payday)
-  if (budget === 0) return 'Belum ada batas belanja. Pilih kategori untuk mengisinya.'
-  if (remaining < 0) return `Lewat ${formatRupiah(-remaining)} dari ${formatRupiah(budget)}`
-  return `Sisa ${formatRupiah(remaining)} dari ${formatRupiah(budget)}`
 }
 
 function UsageRow({
@@ -82,7 +90,7 @@ function UsageRow({
     <li>
       <button type="button" onClick={() => onSelect(category)} className={`${rowClass} flex-col items-stretch! gap-2!`}>
         <span className="flex flex-wrap items-baseline justify-between gap-x-4">
-          <span>{category.name}</span>
+          <span className="font-medium">{category.name}</span>
           <span className="tabular-nums">{children}</span>
         </span>
         {limit !== null && !category.isFixed && <UsageBar share={spent / limit} isOver={spent > limit} />}
@@ -99,7 +107,7 @@ function UsageRow({
 function SpendingStatus({ category: { monthlyLimit }, spent }: CategoryUsage) {
   if (monthlyLimit === null) return <span className="text-ink-secondary">belum ada batas</span>
   if (spent > monthlyLimit) return <Over amount={spent - monthlyLimit} />
-  return <span className="text-ink-secondary">sisa {formatRupiah(monthlyLimit - spent)}</span>
+  return <span className="font-semibold">sisa {formatRupiah(monthlyLimit - spent)}</span>
 }
 
 function BillStatus({ category: { monthlyLimit }, spent }: CategoryUsage) {

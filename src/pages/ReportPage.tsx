@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from 'react-router'
 import { Group, rowClass } from '../components/Group'
-import { Page } from '../components/Page'
+import { Icon } from '../components/Icon'
+import { Page, PanelFigure } from '../components/Page'
 import { UsageBar } from '../components/UsageBar'
 import { isValidDate } from '../finance/date'
 import { uncategorized } from '../finance/filter'
@@ -29,38 +30,36 @@ export function ReportPage() {
   const difference = income.total - expense.total
 
   return (
-    <Page title="Laporan">
-      <div className="flex items-center justify-between rounded-group bg-surface">
-        <MonthButton label="Bulan sebelumnya" path="M10 3 5 8l5 5" disabled={month <= oldest} onClick={() => goTo(shiftMonth(month, -1))} />
-        <p aria-live="polite" className="min-w-0 text-center font-semibold">
-          {formatMonth(month)}
-        </p>
-        <MonthButton label="Bulan berikutnya" path="m6 3 5 5-5 5" disabled={month >= latest} onClick={() => goTo(shiftMonth(month, 1))} />
-      </div>
-
-      <dl className="mt-4 divide-y divide-separator rounded-group bg-surface">
-        <Total label="Masuk" amount={income.total} />
-        <Total label="Keluar" amount={expense.total} />
-        <Total label={difference < 0 ? 'Kurang' : 'Sisa'} amount={Math.abs(difference)} isStrong />
-      </dl>
-
+    <Page
+      title="Laporan"
+      panel={
+        <>
+          <div className="-mx-3 mb-4 flex items-center justify-between gap-2 md:justify-start">
+            <MonthButton label="Bulan sebelumnya" path="m15 5-7 7 7 7" disabled={month <= oldest} onClick={() => goTo(shiftMonth(month, -1))} />
+            <p aria-live="polite" className="min-w-0 text-center text-lead font-semibold md:min-w-48">
+              {formatMonth(month)}
+            </p>
+            <MonthButton label="Bulan berikutnya" path="m9 5 7 7-7 7" disabled={month >= latest} onClick={() => goTo(shiftMonth(month, 1))} />
+          </div>
+          <PanelFigure
+            label="Uang keluar"
+            detail={`Masuk ${formatRupiah(income.total)}, ${difference < 0 ? 'kurang' : 'sisa'} ${formatRupiah(Math.abs(difference))}`}
+          >
+            {formatRupiah(expense.total)}
+          </PanelFigure>
+        </>
+      }
+    >
       {expense.total + income.total === 0 && (
-        <p className="mt-8 rounded-group bg-surface p-4 text-ink-secondary">
+        <p className="rounded-group bg-surface p-4 text-ink-secondary">
           Belum ada uang masuk atau keluar di bulan ini.
         </p>
       )}
-      {expense.total > 0 && <Breakdown title="Pengeluaran per kategori" type="expense" month={month} {...expense} />}
-      {income.total > 0 && <Breakdown title="Pemasukan per kategori" type="income" month={month} {...income} />}
+      <div className="grid gap-8 empty:hidden lg:grid-cols-2 lg:items-start">
+        {expense.total > 0 && <Breakdown title="Pengeluaran per kategori" type="expense" month={month} {...expense} />}
+        {income.total > 0 && <Breakdown title="Pemasukan per kategori" type="income" month={month} {...income} />}
+      </div>
     </Page>
-  )
-}
-
-function Total({ label, amount, isStrong }: { label: string; amount: number; isStrong?: boolean }) {
-  return (
-    <div className={`flex min-h-touch flex-wrap items-center justify-between gap-x-4 px-4 ${isStrong ? 'font-semibold' : ''}`}>
-      <dt>{label}</dt>
-      <dd className="tabular-nums">{formatRupiah(amount)}</dd>
-    </div>
   )
 }
 
@@ -87,10 +86,10 @@ function Breakdown({
             className={`${rowClass} flex-col items-stretch! gap-2!`}
           >
             <span className="flex flex-wrap items-baseline justify-between gap-x-4">
-              <span>{category?.name ?? 'Tanpa kategori'}</span>
-              <span className="tabular-nums">{formatRupiah(amount)}</span>
+              <span className="font-medium">{category?.name ?? 'Tanpa kategori'}</span>
+              <span className="font-semibold tabular-nums">{formatRupiah(amount)}</span>
             </span>
-            <UsageBar share={amount / total} hasTrack={false} />
+            <UsageBar share={amount / total} variant="plain" />
           </Link>
         </li>
       ))}
@@ -103,12 +102,10 @@ function MonthButton({ label, path, ...props }: { label: string; path: string; d
     <button
       type="button"
       aria-label={label}
-      className="flex size-touch shrink-0 items-center justify-center rounded-group text-accent hover:opacity-80 disabled:text-separator"
+      className="flex min-h-touch min-w-touch shrink-0 items-center justify-center rounded-group hover:bg-surface/15 disabled:pointer-events-none disabled:opacity-35"
       {...props}
     >
-      <svg aria-hidden viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d={path} />
-      </svg>
+      <Icon path={path} />
     </button>
   )
 }

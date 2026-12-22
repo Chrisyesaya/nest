@@ -40,14 +40,17 @@ export function TransactionsPage() {
   const isFiltered = params.size > 0
 
   return (
-    <Page title="Transaksi">
+    <Page
+      title="Transaksi"
+      panel={
+        <>
       <input
         type="search"
         value={get('cari')}
         onChange={(event) => set('cari', event.target.value)}
         aria-label="Cari transaksi"
         placeholder="Cari catatan atau kategori"
-        className="min-h-touch w-full appearance-none rounded-group bg-surface px-4 placeholder:text-ink-secondary"
+        className="min-h-12 w-full appearance-none rounded-group bg-surface px-4 text-ink placeholder:text-ink-secondary"
       />
       <div className="mt-2 grid grid-cols-3 gap-2">
         <FilterSelect label="Kategori" value={get('kategori')} onChange={(event) => set('kategori', event.target.value)}>
@@ -78,9 +81,11 @@ export function TransactionsPage() {
           ))}
         </FilterSelect>
       </div>
-
+        </>
+      }
+    >
       {isFiltered && (
-        <div className="mt-2 flex items-center justify-between gap-4 px-4 text-caption">
+        <div className="-my-4 flex items-center justify-between gap-4">
           <p role="status" className="text-ink-secondary">
             {found.length} transaksi
           </p>
@@ -95,12 +100,12 @@ export function TransactionsPage() {
       )}
 
       {/* key: baris hanya menutup dengan animasi saat dihapus, bukan saat filter berganti. */}
-      <div key={params.toString()}>
+      <div key={params.toString()} className="flex flex-col gap-6 empty:hidden">
         {groupByDate(found.slice(0, visibleCount)).map((items) => {
           const { date } = items[0]!
           const title = formatDay(date, today)
           return (
-            <Group key={date} title={date > today ? `${title} · belum dihitung` : title}>
+            <Group key={date} isTitleBeside title={date > today ? `${title} · belum dihitung` : title}>
               <TransactionRows transactions={items} onSelect={edit} />
             </Group>
           )
@@ -108,7 +113,7 @@ export function TransactionsPage() {
       </div>
 
       {found.length === 0 && (
-        <p className="mt-8 rounded-group bg-surface p-4 text-ink-secondary">
+        <p className="rounded-group bg-surface p-4 text-ink-secondary">
           {isFiltered
             ? 'Tidak ada transaksi yang cocok. Coba kata lain atau hapus filternya.'
             : 'Belum ada transaksi. Tekan Catat, lalu ketik misalnya “kopi 25rb”.'}
@@ -118,7 +123,7 @@ export function TransactionsPage() {
         <button
           type="button"
           onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
-          className="mt-8 min-h-touch w-full rounded-group bg-surface px-4 font-semibold text-accent hover:bg-surface/60 active:bg-separator"
+          className="min-h-13 w-full rounded-group bg-surface px-4 font-semibold text-accent hover:bg-surface/60 active:bg-separator"
         >
           Tampilkan lebih banyak
         </button>
@@ -130,10 +135,10 @@ export function TransactionsPage() {
 
 function FilterSelect({ label, ...props }: { label: string } & ComponentProps<'select'>) {
   return (
-    <div className="flex min-w-0 items-center rounded-group bg-surface pr-3 -outline-offset-2 outline-accent hover:bg-surface/60 has-focus-visible:outline-2">
+    <div className="flex min-w-0 items-center rounded-group bg-surface pr-3 text-ink -outline-offset-2 outline-accent has-focus-visible:outline-2">
       <select
         aria-label={`Filter ${label.toLowerCase()}`}
-        className={`min-h-touch min-w-0 flex-1 cursor-pointer appearance-none truncate bg-transparent pr-3 pl-3 text-caption outline-none ${props.value ? 'font-semibold' : ''}`}
+        className={`min-h-touch min-w-0 flex-1 cursor-pointer appearance-none truncate bg-transparent pr-3 pl-3 text-caption outline-none ${props.value ? 'font-bold' : 'font-medium'}`}
         {...props}
       />
       <Chevron />
