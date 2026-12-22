@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { ProfileLink } from './ProfileLink'
 
 /** Panel berwarna berisi judul dan hal terpenting di layar itu, lalu isinya di bawah. */
 export function Page({
@@ -25,7 +26,10 @@ export function Page({
         className={`pt-[calc(1.25rem+env(safe-area-inset-top))] pb-6 text-surface md:pt-8 md:pb-8 ${isOver ? 'bg-panel-over' : 'bg-panel'}`}
       >
         <div className={widthClass}>
-          <h1 className="mb-4 text-title font-bold">{title}</h1>
+          <div className="mb-4 flex items-center justify-between gap-4">
+            <h1 className="text-title font-bold">{title}</h1>
+            <ProfileLink />
+          </div>
           {panel}
         </div>
       </header>
