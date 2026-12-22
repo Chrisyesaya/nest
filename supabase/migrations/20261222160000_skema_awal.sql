@@ -101,13 +101,18 @@ create function public.start_using_nest(payday smallint, accounts jsonb, categor
 language plpgsql set search_path = '' as $$
 begin
   insert into public.settings (payday) values (start_using_nest.payday);
-  insert into public.accounts (id, name, opening_balance)
-    select id, name, opening_balance
-    from jsonb_to_recordset(start_using_nest.accounts) as row (id uuid, name text, opening_balance bigint);
-  insert into public.categories (id, name, type, monthly_limit, is_fixed, keywords)
-    select id, name, type, monthly_limit, is_fixed, keywords
-    from jsonb_to_recordset(start_using_nest.categories)
-      as row (id uuid, name text, type text, monthly_limit bigint, is_fixed boolean, keywords text[]);
+  -- Selisih satu mikrodetik per baris menjaga urutannya sesuai isian pengguna.
+  insert into public.accounts (id, name, opening_balance, created_at)
+    select id, name, opening_balance, now() + position * interval '1 microsecond'
+    from rows from (
+      jsonb_to_recordset(start_using_nest.accounts) as (id uuid, name text, opening_balance bigint)
+    ) with ordinality as row (id, name, opening_balance, position);
+  insert into public.categories (id, name, type, monthly_limit, is_fixed, keywords, created_at)
+    select id, name, type, monthly_limit, is_fixed, keywords, now() + position * interval '1 microsecond'
+    from rows from (
+      jsonb_to_recordset(start_using_nest.categories)
+        as (id uuid, name text, type text, monthly_limit bigint, is_fixed boolean, keywords text[])
+    ) with ordinality as row (id, name, type, monthly_limit, is_fixed, keywords, position);
 end;
 $$;
 

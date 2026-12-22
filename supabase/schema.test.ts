@@ -182,6 +182,14 @@ describe('mulai dan hapus data', () => {
     expect(await as(budi, 'select * from settings')).toEqual([])
   })
 
+  it('urutan akun mengikuti isian pertama', async () => {
+    await as(budi, 'select delete_my_data()')
+    const names = ['Tunai', 'BCA', 'GoPay', 'Dana', 'Mandiri']
+    const accounts = names.map((name, index) => ({ id: id(60 - index), name, opening_balance: 0 }))
+    await as(budi, `select start_using_nest(1::smallint, $1, '[]')`, [JSON.stringify(accounts)])
+    const rows = await as(budi, 'select name from accounts order by created_at')
+    expect(rows.map(({ name }) => name)).toEqual(names)
+  })
   it('pengisian pertama tidak bisa dua kali', async () => {
     await expect(as(ani, `select start_using_nest(1::smallint, '[]', '[]')`)).rejects.toThrow('duplicate key')
   })
