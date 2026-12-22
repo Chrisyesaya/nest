@@ -13,11 +13,15 @@ export type Actions = {
 export type Store = NestData &
   Actions & {
     today: LocalDate
+    /** null di mode demo. */
+    user: User | null
+    /** Diisi kalau data di layar gagal diperbarui, jadi mungkin sudah lama. */
+    refreshProblem: { reason: string; retry: () => void } | null
     /** Menghapus semua data, lalu kembali seperti baru pertama kali dibuka. */
     deleteEverything: () => Promise<void>
-    /** Kosong di mode demo, karena tidak ada akun yang bisa keluar. */
-    signOut?: () => Promise<void>
   }
+
+type User = { email: string; photoUrl?: string; signOut: () => Promise<void> }
 
 export const StoreContext = createContext<Store | null>(null)
 

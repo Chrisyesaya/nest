@@ -20,7 +20,16 @@ export function DemoStore({ children }: { children: ReactNode }) {
   }
 
   return (
-    <StoreContext value={{ ...data, ...actions, today, deleteEverything: async () => setData(createDemoData(today)) }}>
+    <StoreContext
+      value={{
+        ...data,
+        ...actions,
+        today,
+        user: null,
+        refreshProblem: null,
+        deleteEverything: async () => setData(createDemoData(today)),
+      }}
+    >
       {children}
     </StoreContext>
   )

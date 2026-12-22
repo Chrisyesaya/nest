@@ -1,6 +1,5 @@
 import { useState } from 'react'
-
-const FAILED = 'Belum tersimpan. Cek internetmu, lalu coba lagi.'
+import { reasonOf } from '../failure'
 
 /** Menyimpan sambil mengunci tombolnya. Kalau gagal, isian tetap ada dan pesannya ditampilkan. */
 export function useSaving() {
@@ -15,8 +14,8 @@ export function useSaving() {
     try {
       await save()
       return true
-    } catch {
-      setError(FAILED)
+    } catch (failure) {
+      setError(`Belum tersimpan. ${reasonOf(failure)}`)
       return false
     } finally {
       setIsSaving(false)

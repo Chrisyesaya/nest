@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react'
+import { reasonOf } from '../failure'
 
 type ToastContent = { message: string; onUndo?: () => Promise<void> }
 
@@ -23,8 +24,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setToast(null)
     try {
       await action()
-    } catch {
-      setToast({ message: 'Belum bisa diurungkan. Cek internetmu, lalu coba lagi.', onUndo: action })
+    } catch (failure) {
+      setToast({ message: `Belum diurungkan. ${reasonOf(failure)}`, onUndo: action })
     }
   }
 

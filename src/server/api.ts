@@ -1,6 +1,7 @@
 import type { PostgrestError } from '@supabase/supabase-js'
 import { Failure } from '../failure'
-import type { Account, Category, NestData } from '../finance/types'
+import type { FirstData } from '../finance/firstData'
+import type { NestData } from '../finance/types'
 import type { Actions } from '../store'
 import {
   type AccountRow,
@@ -93,7 +94,7 @@ export const save: Actions = {
 }
 
 /** Isian pertama disimpan sekaligus. Kalau ternyata sudah tersimpan sebelumnya, dianggap berhasil. */
-export async function startUsingNest(payday: number, accounts: Account[], categories: Category[]): Promise<void> {
+export async function startUsingNest({ payday, accounts, categories }: FirstData): Promise<void> {
   const { error, status } = await supabase.rpc('start_using_nest', {
     payday,
     accounts: accounts.map(fromAccount),

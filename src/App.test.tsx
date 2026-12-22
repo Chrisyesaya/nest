@@ -7,7 +7,7 @@ import { tabs } from './tabs'
 function render(path: string) {
   return renderToString(
     <MemoryRouter initialEntries={[path]}>
-      <App />
+      <App isDemo />
     </MemoryRouter>,
   )
 }

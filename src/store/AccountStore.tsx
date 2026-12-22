@@ -1,0 +1,99 @@
+import type { User } from '@supabase/supabase-js'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import type { ReactNode } from 'react'
+import { Loading } from '../components/Loading'
+import { LoadFailed } from '../components/LoadFailed'
+import { reasonOf } from '../failure'
+import { changes } from '../finance/changes'
+import type { NestData } from '../finance/types'
+import { StartPage } from '../pages/StartPage'
+import { deleteEverything, loadData, save, startUsingNest } from '../server/api'
+import { type Actions, StoreContext, useToday } from '.'
+
+/** Data pengguna di Supabase. Layar baru berubah setelah server menerima perubahannya. */
+export function AccountStore({
+  user,
+  signOut,
+  children,
+}: {
+  user: User
+  signOut: () => Promise<void>
+  children: ReactNode
+}) {
+  const today = useToday()
+  const queryClient = useQueryClient()
+  const queryKey = ['data', user.id]
+  const { data, error, isFetching, refetch } = useQuery({
+    queryKey,
+    queryFn: ({ signal }) => loadData(signal),
+  })
+
+  async function commit(saving: Promise<void>, apply: (data: NestData) => NestData) {
+    try {
+      await saving
+    } catch (failure) {
+      // Datanya mungkin berubah di perangkat lain, atau sudah tersimpan tapi balasannya tidak sampai.
+      void refetch()
+      throw failure
+    }
+    // Muatan yang sedang berjalan bisa berisi data sebelum perubahan ini, jadi jangan sampai menimpanya.
+    const isRefreshing = queryClient.isFetching({ queryKey }) > 0
+    await queryClient.cancelQueries({ queryKey })
+    queryClient.setQueryData<NestData | null>(queryKey, (current) => current && apply(current))
+    if (isRefreshing) void refetch()
+  }
+
+  if (data === undefined) {
+    if (error && !isFetching) return <LoadFailed reason={reasonOf(error)} onRetry={refetch} />
+    return <Loading />
+  }
+  if (data === null) {
+    return (
+      <StartPage
+        today={today}
+        email={user.email ?? ''}
+        signOut={signOut}
+        onStart={async (first) => {
+          await startUsingNest(first)
+          queryClient.setQueryData(queryKey, { ...first, transactions: [] })
+          void refetch()
+        }}
+      />
+    )
+  }
+
+  const actions: Actions = {
+    saveTransaction: (transaction) =>
+      commit(save.saveTransaction(transaction), (current) => changes.saveTransaction(current, transaction)),
+    deleteTransaction: (id) =>
+      commit(save.deleteTransaction(id), (current) => changes.deleteTransaction(current, id)),
+    saveCategory: (category) =>
+      commit(save.saveCategory(category), (current) => changes.saveCategory(current, category)),
+    deleteCategory: (id) =>
+      commit(save.deleteCategory(id), (current) => changes.deleteCategory(current, id)),
+    saveAccount: (account) =>
+      commit(save.saveAccount(account), (current) => changes.saveAccount(current, account)),
+    deleteAccount: (id) =>
+      commit(save.deleteAccount(id), (current) => changes.deleteAccount(current, id)),
+    savePayday: (payday) =>
+      commit(save.savePayday(payday), (current) => changes.savePayday(current, payday)),
+  }
+
+  return (
+    <StoreContext
+      value={{
+        ...data,
+        ...actions,
+        today,
+        user: { email: user.email ?? '', photoUrl: user.user_metadata.avatar_url, signOut },
+        refreshProblem: error && !isFetching ? { reason: reasonOf(error), retry: () => void refetch() } : null,
+        deleteEverything: async () => {
+          await deleteEverything()
+          queryClient.setQueryData(queryKey, null)
+        },
+      }}
+    >
+      {children}
+    </StoreContext>
+  )
+}

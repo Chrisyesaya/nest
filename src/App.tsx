@@ -1,25 +1,36 @@
 import { MotionConfig } from 'motion/react'
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import { Layout } from './components/Layout'
+import { Loading } from './components/Loading'
 import { ToastProvider } from './components/Toast'
 import { DemoStore } from './store/DemoStore'
 import { tabs } from './tabs'
 
-export function App() {
+const AccountApp = lazy(() => import('./AccountApp'))
+
+export function App({ isDemo }: { isDemo: boolean }) {
+  const screens = (
+    <ToastProvider>
+      <Routes>
+        <Route element={<Layout />}>
+          {tabs.map(({ path, Page }) => (
+            <Route key={path} path={path} element={<Page />} />
+          ))}
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </ToastProvider>
+  )
   return (
     <MotionConfig reducedMotion="user">
-      <DemoStore>
-        <ToastProvider>
-          <Routes>
-            <Route element={<Layout />}>
-              {tabs.map(({ path, Page }) => (
-                <Route key={path} path={path} element={<Page />} />
-              ))}
-            </Route>
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </ToastProvider>
-      </DemoStore>
+      {isDemo ? (
+        <DemoStore>{screens}</DemoStore>
+      ) : (
+        <Suspense fallback={<Loading />}>
+          <AccountApp>{screens}</AccountApp>
+        </Suspense>
+      )}
     </MotionConfig>
   )
 }

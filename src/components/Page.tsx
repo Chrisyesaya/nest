@@ -1,20 +1,22 @@
 import type { ReactNode } from 'react'
 
-const widthClass = 'mx-auto w-full max-w-5xl px-4 md:px-8'
-
 /** Panel berwarna berisi judul dan hal terpenting di layar itu, lalu isinya di bawah. */
 export function Page({
   title,
   panel,
   isOver = false,
+  isNarrow = false,
   children,
 }: {
   title: string
   panel: ReactNode
   /** Panel menjadi merah kalau anggarannya lewat. */
   isOver?: boolean
+  /** Untuk layar yang isinya formulir atau satu daftar. */
+  isNarrow?: boolean
   children: ReactNode
 }) {
+  const widthClass = `mx-auto w-full px-4 md:px-8 ${isNarrow ? 'max-w-2xl' : 'max-w-5xl'}`
   return (
     <>
       <title>{`${title} · Nest`}</title>
