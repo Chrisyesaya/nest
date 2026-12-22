@@ -19,9 +19,10 @@ export function BudgetPage() {
 
   return (
     <Page title="Anggaran">
-      <p className="text-ink-secondary">
-        {formatMonth(today.slice(0, 7))}. <BudgetSummary />
+      <p>
+        <BudgetSummary />
       </p>
+      <p className="text-caption text-ink-secondary">{formatMonth(today.slice(0, 7))}</p>
 
       <Group title="Belanja harian">
         {spending.map((usage) => (
@@ -61,8 +62,8 @@ function BudgetSummary() {
   const { categories, transactions, today } = useStore()
   const { budget, remaining } = monthlySpending(categories, transactions, today)
   if (budget === 0) return 'Belum ada batas belanja. Pilih kategori untuk mengisinya.'
-  if (remaining < 0) return `Lewat ${formatRupiah(-remaining)} dari anggaran ${formatRupiah(budget)}.`
-  return `Sisa ${formatRupiah(remaining)} dari ${formatRupiah(budget)}.`
+  if (remaining < 0) return `Lewat ${formatRupiah(-remaining)} dari ${formatRupiah(budget)}`
+  return `Sisa ${formatRupiah(remaining)} dari ${formatRupiah(budget)}`
 }
 
 function UsageRow({

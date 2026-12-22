@@ -4,7 +4,7 @@ import { type ReactNode, useId } from 'react'
 export function Group({ title, children }: { title: string; children: ReactNode }) {
   const titleId = useId()
   return (
-    <section aria-labelledby={titleId} className="mt-8">
+    <section aria-labelledby={titleId} className="mt-6">
       <h2 id={titleId} className="mb-2 px-4 font-semibold">
         {title}
       </h2>

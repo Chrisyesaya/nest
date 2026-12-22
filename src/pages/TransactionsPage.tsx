@@ -1,5 +1,6 @@
 import { type ComponentProps, useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { Chevron } from '../components/fields'
 import { Group } from '../components/Group'
 import { Page } from '../components/Page'
 import { TransactionRows, useTransactionEditor } from '../components/TransactionRows'
@@ -129,10 +130,13 @@ export function TransactionsPage() {
 
 function FilterSelect({ label, ...props }: { label: string } & ComponentProps<'select'>) {
   return (
-    <select
-      aria-label={`Filter ${label.toLowerCase()}`}
-      className={`min-h-touch min-w-0 cursor-pointer appearance-none truncate rounded-group bg-surface px-4 text-caption hover:bg-surface/60 ${props.value ? 'font-semibold' : 'text-ink-secondary'}`}
-      {...props}
-    />
+    <div className="flex min-w-0 items-center rounded-group bg-surface pr-3 -outline-offset-2 outline-accent hover:bg-surface/60 has-focus-visible:outline-2">
+      <select
+        aria-label={`Filter ${label.toLowerCase()}`}
+        className={`min-h-touch min-w-0 flex-1 cursor-pointer appearance-none truncate bg-transparent pr-3 pl-3 text-caption outline-none ${props.value ? 'font-semibold' : ''}`}
+        {...props}
+      />
+      <Chevron />
+    </div>
   )
 }

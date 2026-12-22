@@ -17,9 +17,9 @@
 
   /* rem, bukan px, supaya ikut membesar saat ukuran huruf perangkat diperbesar. */
   --text-*: initial;
-  --text-allowance: 3.5rem; /* 56 px, hanya untuk jatah harian */
+  --text-allowance: min(3.5rem, 17vw); /* 56 px, hanya untuk jatah harian. vw menjaga muat saat teks diperbesar */
   --text-allowance--line-height: 1.1;
-  --text-allowance-long: 2.625rem; /* 42 px, kalau jatahnya jutaan */
+  --text-allowance-long: min(2.625rem, 12vw); /* 42 px, kalau jatahnya jutaan */
   --text-allowance-long--line-height: 1.1;
   --text-title: 2.125rem; /* 34 px */
   --text-title--line-height: 1.2;
@@ -49,6 +49,7 @@
   /* Tanggal bawaan browser rata kiri, padahal isian lain rata kanan. */
   ::-webkit-datetime-edit,
   ::-webkit-date-and-time-value {
+    justify-content: flex-end;
     text-align: right;
   }
 }

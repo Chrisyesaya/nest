@@ -36,7 +36,7 @@ export function TodayPage() {
           </li>
         )}
       </Group>
-      <dl className="mt-8 flex min-h-touch items-center justify-between gap-4 rounded-group bg-surface px-4 py-2.5">
+      <dl className="mt-6 flex min-h-touch flex-wrap items-center justify-between gap-x-4 rounded-group bg-surface px-4 py-2.5">
         <dt>Total saldo</dt>
         <dd className="font-semibold tabular-nums">
           {formatRupiah(totalBalance(accounts, transactions, today))}

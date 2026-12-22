@@ -59,9 +59,9 @@ export function SelectField({ label, error, children, ...props }: FieldProps & C
   )
 }
 
-function Chevron() {
+export function Chevron() {
   return (
-    <svg aria-hidden viewBox="0 0 12 12" className="-ml-2 size-3 shrink-0 text-ink-secondary" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden viewBox="0 0 12 12" className="pointer-events-none -ml-2 size-3 shrink-0 text-ink-secondary" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
       <path d="m2.5 4.5 3.5 3.5 3.5-3.5" />
     </svg>
   )
