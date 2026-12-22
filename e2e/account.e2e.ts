@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, type Page, test } from '@playwright/test'
 import { FakeServer, SERVER_URL, signIn, storedSession } from './fakeServer'
+import { collectProblems } from './problems'
 
 let server: FakeServer
 
@@ -53,8 +54,7 @@ test.describe('sesudah masuk', () => {
   test.beforeEach(async ({ page }) => signIn(page))
 
   test('transaksi tersimpan di server dan tetap ada setelah dimuat ulang', async ({ page }) => {
-    const problems: string[] = []
-    page.on('console', (message) => ['error', 'warning'].includes(message.type()) && problems.push(message.text()))
+    const problems = collectProblems(page)
     await page.goto('/')
     await expect(panel(page)).toContainText('Rp1.000.000')
     await openForm(page, 'kopi 25rb gopay')

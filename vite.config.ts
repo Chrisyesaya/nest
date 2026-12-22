@@ -36,7 +36,7 @@ export default defineConfig(({ mode }) => {
         workbox: {
           // Hanya kerangka aplikasinya yang disimpan. Data keuangan tidak pernah masuk ke sini.
           globPatterns: ['**/*.{js,css,html,svg,woff2}'],
-          globIgnores: ['**/*vietnamese*'],
+          globIgnores: ['**/*vietnamese*', '**/*cyrillic*'],
         },
       }),
     ],

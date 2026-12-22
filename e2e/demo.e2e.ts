@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
+import { collectProblems } from './problems'
 
 test.beforeEach(async ({ page }) => {
   // Mulai dari tanggal yang sama supaya angka data contohnya tetap. Jamnya tetap berjalan, jadi animasinya ikut diuji.
@@ -117,9 +118,7 @@ test('tiap alamat bisa dibuka langsung, dan alamat asing kembali ke awal', async
 })
 
 test('halaman tidak bisa digeser ke samping dan konsolnya bersih', async ({ page }) => {
-  const problems: string[] = []
-  page.on('console', (message) => ['error', 'warning'].includes(message.type()) && problems.push(message.text()))
-  page.on('pageerror', (error) => problems.push(error.message))
+  const problems = collectProblems(page)
   await page.reload()
   for (const name of ['Transaksi', 'Anggaran', 'Laporan', 'Hari ini']) {
     await openTab(page, name)
