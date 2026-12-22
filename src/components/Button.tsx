@@ -1,7 +1,8 @@
 import type { ComponentProps } from 'react'
 
 const variants = {
-  primary: 'bg-accent font-semibold text-surface hover:opacity-90 active:opacity-80',
+  // Digelapkan, bukan ditransparankan, supaya kontras tulisannya tetap cukup.
+  primary: 'bg-accent font-semibold text-surface hover:brightness-90 active:brightness-75',
   danger: 'bg-surface font-semibold text-danger hover:bg-surface/60 active:bg-separator',
   /** Pilihan kedua di sebelah tombol utama. */
   quiet: 'bg-surface font-semibold text-accent hover:bg-surface/60 active:bg-separator',
