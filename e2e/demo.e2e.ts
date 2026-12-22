@@ -1,0 +1,129 @@
+import { expect, type Page, test } from '@playwright/test'
+
+test.beforeEach(async ({ page }) => {
+  // Tanggalnya dikunci supaya angka data contoh selalu sama.
+  await page.clock.setFixedTime(new Date('2026-12-22T10:00:00+07:00'))
+  await page.goto('/')
+})
+
+const panel = (page: Page) => page.locator('[data-panel]')
+const openTab = (page: Page, name: string) =>
+  page.getByRole('navigation', { name: 'Utama' }).getByRole('link', { name }).click()
+
+async function record(page: Page, sentence: string) {
+  await page.getByRole('button', { name: 'Catat' }).click()
+  await page.getByLabel('Ketik transaksi dalam satu kalimat').fill(sentence)
+  await page.getByRole('button', { name: 'Simpan' }).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+}
+
+test('satu kalimat langsung mengubah jatah, dan bisa diurungkan', async ({ page }) => {
+  await expect(panel(page)).toContainText('Rp308.333')
+  await record(page, 'kopi 25rb gopay')
+  await expect(panel(page)).toContainText('Rp283.333')
+  await expect(page.getByRole('status')).toContainText('Kopi Rp25.000 dicatat')
+
+  await page.getByRole('button', { name: 'Urungkan' }).click()
+  await expect(panel(page)).toContainText('Rp308.333')
+})
+
+test('mencatat bisa selesai dengan keyboard saja', async ({ page }) => {
+  await page.getByRole('button', { name: 'Catat' }).focus()
+  await page.keyboard.press('Enter')
+  await page.keyboard.type('bensin 30rb kemarin')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Catat' })).toBeFocused()
+  await expect(page.getByRole('main')).toContainText('Bensin')
+})
+
+test('tanpa nominal belum bisa disimpan', async ({ page }) => {
+  await page.getByRole('button', { name: 'Catat' }).click()
+  await page.getByLabel('Ketik transaksi dalam satu kalimat').fill('kopi')
+  await page.getByRole('button', { name: 'Simpan' }).click()
+  await expect(page.getByText('Isi nominalnya, misalnya 25rb.')).toBeVisible()
+  await expect(page.getByLabel('Nominal')).toBeFocused()
+})
+
+test('menekan Simpan dua kali tetap satu transaksi', async ({ page }) => {
+  await page.getByRole('button', { name: 'Catat' }).click()
+  await page.getByLabel('Ketik transaksi dalam satu kalimat').fill('sepatu 40rb bca')
+  await page.getByRole('button', { name: 'Simpan' }).dblclick()
+  await openTab(page, 'Transaksi')
+  await page.getByLabel('Cari transaksi').fill('sepatu')
+  await expect(page.getByText('1 transaksi', { exact: true })).toBeVisible()
+})
+
+test('transfer tidak mengubah total saldo dan jatah', async ({ page }) => {
+  const total = page.locator('dl', { hasText: 'Total saldo' })
+  const before = await total.innerText()
+  await record(page, 'transfer 500rb bca ke gopay')
+  await expect(page.getByRole('main')).toContainText('BCA ke GoPay')
+  expect(await total.innerText()).toBe(before)
+  await expect(panel(page)).toContainText('Rp308.333')
+})
+
+test('transaksi bisa diubah, dihapus, lalu dikembalikan', async ({ page }) => {
+  await record(page, 'payung 40rb')
+  await openTab(page, 'Transaksi')
+  await page.getByRole('button', { name: /Payung/ }).click()
+  await page.getByLabel('Nominal').fill('45rb')
+  await page.getByRole('button', { name: 'Simpan' }).click()
+  await expect(page.getByRole('button', { name: /Payung/ })).toContainText('Rp45.000')
+
+  await page.getByRole('button', { name: /Payung/ }).click()
+  await page.getByRole('button', { name: 'Hapus transaksi' }).click()
+  await expect(page.getByRole('button', { name: /Payung/ })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Urungkan' }).click()
+  await expect(page.getByRole('button', { name: /Payung/ })).toContainText('Rp45.000')
+})
+
+test('nominal yang sudah terisi diganti, bukan disambung', async ({ page }) => {
+  await page.getByRole('button', { name: /^Bensin/ }).first().click()
+  const amount = page.getByLabel('Nominal')
+  await amount.click()
+  await page.keyboard.type('45rb')
+  await expect(amount).toHaveValue('45rb')
+
+  await page.getByLabel('Kategori').focus()
+  await expect(amount).toHaveValue('Rp45.000')
+  await page.keyboard.press('Shift+Tab')
+  await expect(amount).toBeFocused()
+  await page.keyboard.type('50rb')
+  await expect(amount).toHaveValue('50rb')
+})
+
+test('batas yang diturunkan membuat anggarannya lewat', async ({ page }) => {
+  await openTab(page, 'Anggaran')
+  await page.getByRole('button', { name: /^Hiburan/ }).click()
+  await page.getByLabel('Batas per bulan').fill('50rb')
+  await page.getByRole('button', { name: 'Simpan' }).click()
+  await expect(page.getByRole('button', { name: /^Hiburan/ })).toContainText('lewat')
+})
+
+test('laporan membuka transaksi dari satu kategori di bulan yang sama', async ({ page }) => {
+  await openTab(page, 'Laporan')
+  await page.getByRole('button', { name: 'Bulan sebelumnya' }).click()
+  await page.getByRole('link', { name: /Transport/ }).click()
+  await expect(page.getByLabel('Filter bulan')).toHaveValue('2026-11')
+  await expect(page.getByLabel('Filter kategori')).toHaveValue('transport')
+})
+
+test('tiap alamat bisa dibuka langsung, dan alamat asing kembali ke awal', async ({ page }) => {
+  for (const [path, title] of [['/transaksi', 'Transaksi'], ['/anggaran', 'Anggaran'], ['/laporan', 'Laporan'], ['/tidak-ada', 'Hari ini']]) {
+    await page.goto(path!)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title!)
+  }
+})
+
+test('halaman tidak bisa digeser ke samping dan konsolnya bersih', async ({ page }) => {
+  const problems: string[] = []
+  page.on('console', (message) => ['error', 'warning'].includes(message.type()) && problems.push(message.text()))
+  page.on('pageerror', (error) => problems.push(error.message))
+  for (const name of ['Transaksi', 'Anggaran', 'Laporan', 'Hari ini']) {
+    await openTab(page, name)
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    expect(overflow, name).toBe(0)
+  }
+  expect(problems).toEqual([])
+})
