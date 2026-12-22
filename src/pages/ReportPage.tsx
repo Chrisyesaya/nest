@@ -2,6 +2,7 @@ import { Link, useSearchParams } from 'react-router'
 import { Group, rowClass } from '../components/Group'
 import { Page } from '../components/Page'
 import { UsageBar } from '../components/UsageBar'
+import { isValidDate } from '../finance/date'
 import { uncategorized } from '../finance/filter'
 import { monthReport, type ReportRow } from '../finance/report'
 import { formatRupiah } from '../finance/rupiah'
@@ -19,7 +20,9 @@ export function ReportPage() {
     latest,
   )
   const requested = params.get('bulan') ?? latest
-  const month = requested >= oldest && requested <= latest ? requested : latest
+  // Alamat bisa diketik sembarangan, jadi bulan yang tidak sah kembali ke bulan ini.
+  const isKnown = isValidDate(`${requested}-01`) && requested >= oldest && requested <= latest
+  const month = isKnown ? requested : latest
   const goTo = (next: string) => setParams({ bulan: next }, { replace: true })
 
   const { income, expense } = monthReport(categories, transactions, month, today)
@@ -29,7 +32,7 @@ export function ReportPage() {
     <Page title="Laporan">
       <div className="flex items-center justify-between rounded-group bg-surface">
         <MonthButton label="Bulan sebelumnya" path="M10 3 5 8l5 5" disabled={month <= oldest} onClick={() => goTo(shiftMonth(month, -1))} />
-        <p aria-live="polite" className="font-semibold">
+        <p aria-live="polite" className="min-w-0 text-center font-semibold">
           {formatMonth(month)}
         </p>
         <MonthButton label="Bulan berikutnya" path="m6 3 5 5-5 5" disabled={month >= latest} onClick={() => goTo(shiftMonth(month, 1))} />
@@ -54,7 +57,7 @@ export function ReportPage() {
 
 function Total({ label, amount, isStrong }: { label: string; amount: number; isStrong?: boolean }) {
   return (
-    <div className={`flex min-h-touch items-center justify-between gap-4 px-4 ${isStrong ? 'font-semibold' : ''}`}>
+    <div className={`flex min-h-touch flex-wrap items-center justify-between gap-x-4 px-4 ${isStrong ? 'font-semibold' : ''}`}>
       <dt>{label}</dt>
       <dd className="tabular-nums">{formatRupiah(amount)}</dd>
     </div>
@@ -87,7 +90,7 @@ function Breakdown({
               <span>{category?.name ?? 'Tanpa kategori'}</span>
               <span className="tabular-nums">{formatRupiah(amount)}</span>
             </span>
-            <UsageBar share={amount / total} />
+            <UsageBar share={amount / total} hasTrack={false} />
           </Link>
         </li>
       ))}
@@ -100,7 +103,7 @@ function MonthButton({ label, path, ...props }: { label: string; path: string; d
     <button
       type="button"
       aria-label={label}
-      className="flex size-touch items-center justify-center rounded-group text-accent hover:opacity-80 disabled:text-separator"
+      className="flex size-touch shrink-0 items-center justify-center rounded-group text-accent hover:opacity-80 disabled:text-separator"
       {...props}
     >
       <svg aria-hidden viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

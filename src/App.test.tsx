@@ -27,3 +27,22 @@ describe.each(tabs)('tab $label', ({ path, label }) => {
     expect(active.map((match) => match[1])).toEqual([label])
   })
 })
+
+describe('mode demo', () => {
+  test('Hari ini langsung menampilkan jatah tanpa login', () => {
+    const page = render('/')
+    expect(page).toContain('Masih aman dipakai')
+    expect(page).toContain('Mode demo')
+  })
+
+  test.each(['ngawur', '2026-13', '2026-10abc', '1999-01', '9999-12'])(
+    'bulan %s di alamat Laporan kembali ke bulan ini',
+    (month) => {
+      expect(render(`/laporan?bulan=${month}`)).toBe(render('/laporan'))
+    },
+  )
+
+  test('filter yang tidak dikenal menampilkan pesan, bukan halaman kosong', () => {
+    expect(render('/transaksi?kategori=ngawur')).toContain('Tidak ada transaksi yang cocok')
+  })
+})
