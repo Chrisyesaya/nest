@@ -54,9 +54,8 @@ export function AccountStore({
         email={user.email ?? ''}
         signOut={signOut}
         onStart={async (first) => {
-          await startUsingNest(first)
-          queryClient.setQueryData(queryKey, first)
-          void refetch()
+          if (await startUsingNest(first)) queryClient.setQueryData(queryKey, first)
+          else await refetch({ throwOnError: true })
         }}
       />
     )
@@ -88,7 +87,13 @@ export function AccountStore({
         user: { email: user.email ?? '', photoUrl: user.user_metadata.avatar_url, signOut },
         refreshProblem: error && !isFetching ? { reason: reasonOf(error), retry: () => void refetch() } : null,
         deleteEverything: async () => {
-          await deleteEverything()
+          try {
+            await deleteEverything()
+          } catch (failure) {
+            void refetch()
+            throw failure
+          }
+          await queryClient.cancelQueries({ queryKey })
           queryClient.setQueryData(queryKey, null)
         },
       }}

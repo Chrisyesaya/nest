@@ -92,8 +92,11 @@ export const save: Actions = {
   savePayday: (payday) => done(supabase.from('settings').upsert({ payday })),
 }
 
-/** Isian pertama disimpan sekaligus. Kalau ternyata sudah tersimpan sebelumnya, dianggap berhasil. */
-export async function startUsingNest({ payday, accounts, categories, transactions }: NestData): Promise<void> {
+/**
+ * Isian pertama disimpan sekaligus. false berarti di server sudah ada isian pertama: kiriman ini yang
+ * tadi balasannya tidak sampai, atau dari perangkat lain. Yang berlaku yang di server.
+ */
+export async function startUsingNest({ payday, accounts, categories, transactions }: NestData): Promise<boolean> {
   const { error, status } = await supabase.rpc('start_using_nest', {
     payday,
     accounts: accounts.map(fromAccount),
@@ -101,6 +104,7 @@ export async function startUsingNest({ payday, accounts, categories, transaction
     transactions: transactions.map(fromTransaction),
   })
   if (error && error.code !== ALREADY_EXISTS) throw toFailure(error, status)
+  return !error
 }
 
 export const deleteEverything = () => done(supabase.rpc('delete_my_data'))
