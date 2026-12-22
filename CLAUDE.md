@@ -7,6 +7,7 @@ Aplikasi keuangan pribadi. Sumber kebenaran: `docs/PRD.md`. Jangan menambah fitu
 - `npm run dev`: jalankan di laptop
 - `npm run build`: cek tipe, lalu build ke `dist`
 - `npm test`: jalankan tes
+- `npm run test:e2e`: alur utama di Chrome, lebar 390 px dan 1280 px
 
 ## Struktur
 
@@ -15,7 +16,10 @@ Aplikasi keuangan pribadi. Sumber kebenaran: `docs/PRD.md`. Jangan menambah fitu
 - `src/pages/`: satu berkas per layar
 - `src/finance/`: logika nominal, jatah, saldo, dan catat cepat, tanpa React
 - `src/tabs.ts`: daftar tab, dipakai navigasi dan route
-- `src/store.tsx`: data dan aksi yang dipakai layar. Mode demo hanya di memori
+- `src/store/`: data dan aksi yang dipakai layar. `DemoStore` hanya di memori, `AccountStore` menyimpan ke Supabase dulu, baru mengubah layar
+- `src/server/`: satu-satunya yang memakai Supabase. Tidak boleh ikut dimuat di demo
+- `supabase/`: migrasi dan tes aksesnya. Setiap tabel baru wajib punya Row Level Security dan tes
+- `e2e/`: tes browser. `fakeServer.ts` meniru Supabase untuk menguji internet lambat dan gagal
 - `src/demo/`: data contoh fiktif
 - Setiap logika di `src/finance/` punya tes di berkas sebelahnya
 

@@ -95,15 +95,15 @@ Ada empat tab: Hari ini, Transaksi, Anggaran, dan Laporan. Pengaturan dibuka dar
 | Fitur | Isi | Selesai kalau |
 | --- | --- | --- |
 | Masuk | Login dengan Google, hanya untuk akun pemilik. Orang lain memakai mode demo | Sesi tetap ada setelah browser ditutup |
-| Mode demo | Data contoh, tanpa login | Bisa dibuka dari halaman login dan tidak menyimpan apa pun ke database |
+| Mode demo | Data contoh, tanpa login, di alamat `/demo` | Bisa dibuka dari halaman login dan tidak menyimpan apa pun ke database |
 | Mulai pertama kali | Satu formulir: akun, saldo, tanggal gajian, dan batas belanja | Pengguna baru langsung melihat jatah harian setelah selesai |
 | Hari ini | Jatah tersisa, grafik harian sejak gajian, transaksi terakhir, total saldo | Angkanya berubah langsung setelah transaksi disimpan |
 | Catat cepat | Ketik “kopi 25rb gopay”, lalu simpan | Nominal, kategori, akun, dan tanggal terbaca, dan bisa dikoreksi sebelum disimpan |
 | Transaksi | Daftar per tanggal, cari, filter, ubah, hapus | Hapus bisa diurungkan |
 | Transfer | Pindah uang antar akun | Total saldo tidak berubah dan tidak dihitung sebagai pengeluaran |
-| Anggaran | Batas per kategori, penanda tagihan tetap | Kategori yang lewat batas terlihat jelas |
+| Anggaran | Batas per kategori, penanda tagihan tetap. Kategori bisa ditambah, diganti namanya, dan dihapus | Kategori yang lewat batas terlihat jelas |
 | Laporan | Masuk, keluar, dan rincian kategori per bulan | Bisa pindah bulan dan membuka transaksi dari satu kategori |
-| Pengaturan | Kelola akun, ekspor CSV, keluar, hapus semua data | Hapus semua data meminta konfirmasi |
+| Pengaturan | Kelola akun dan saldonya, tanggal gajian, ekspor CSV, keluar, hapus semua data | Hapus semua data meminta konfirmasi |
 
 **Setelah versi pertama:** target tabungan, transaksi berulang, pengingat tagihan, dan pencatatan offline.
 
@@ -204,50 +204,50 @@ Kerjakan berurutan. Setiap tugas menjadi satu issue, satu branch, dan satu pull 
 
 ### Tahap 1: Fondasi
 
-- [ ] Buat project Vite, React, TypeScript, dan Tailwind
+- [x] Buat project Vite, React, TypeScript, dan Tailwind
 - [ ] Hubungkan repo ke Vercel, dan arahkan semua route ke index.html supaya refresh tidak 404
-- [ ] Buat kerangka empat tab, judul besar, dan sheet
-- [ ] Atur warna, huruf, dan ukuran di satu berkas
+- [x] Buat kerangka empat tab, judul besar, dan sheet
+- [x] Atur warna, huruf, dan ukuran di satu berkas
 
 Selesai kalau kerangka kosongnya bisa dibuka lewat link Vercel di HP.
 
 ### Tahap 2: Logika hitungan
 
-- [ ] Baca dan tulis nominal rupiah
-- [ ] Baca kalimat catat cepat
-- [ ] Hitung jatah harian dan saldo akun
-- [ ] Tulis tes untuk semua contoh di bagian Aturan hitungan
+- [x] Baca dan tulis nominal rupiah
+- [x] Baca kalimat catat cepat
+- [x] Hitung jatah harian dan saldo akun
+- [x] Tulis tes untuk semua contoh di bagian Aturan hitungan
 
 Selesai kalau semua tes dan Quality Gate 1 lolos. Logika ini tidak bergantung pada tampilan atau database.
 
 ### Tahap 3: Layar dengan data contoh
 
-- [ ] Hari ini
-- [ ] Catat cepat dan formulir lengkap
-- [ ] Transaksi
-- [ ] Anggaran
-- [ ] Laporan
+- [x] Hari ini
+- [x] Catat cepat dan formulir lengkap
+- [x] Transaksi
+- [x] Anggaran
+- [x] Laporan
 
 Selesai kalau mode demo bisa dipakai penuh. Di titik ini aplikasinya sudah layak dipajang di portfolio.
 
 ### Tahap 4: Akun dan database
 
-- [ ] Buat project Supabase, tabel, dan Row Level Security lewat file migrasi
-- [ ] Login Google
-- [ ] Alur mulai pertama kali
-- [ ] Simpan dan ambil data dari Supabase
+- [ ] Buat project Supabase, tabel, dan Row Level Security lewat file migrasi (berkasnya siap dan teruji, project-nya belum dibuat)
+- [ ] Login Google (kodenya siap, menunggu project Supabase)
+- [x] Alur mulai pertama kali
+- [ ] Simpan dan ambil data dari Supabase (teruji dengan PostgREST lokal, menunggu project Supabase)
 - [ ] Siapkan project Supabase terpisah dan dua akun untuk pengujian
 
 Selesai kalau transaksi dari HP muncul di laptop, serta Quality Gate 2 dan 4 lolos.
 
 ### Tahap 5: Rapikan dan rilis
 
-- [ ] Pasang ke Home Screen
-- [ ] Pesan kosong, pesan error, dan keadaan memuat
-- [ ] Cek keyboard, kontras, dan ukuran huruf besar
-- [ ] Ekspor CSV dan hapus semua data
-- [ ] Tes alur utama dengan Playwright
-- [ ] README dengan screenshot dan link demo
+- [x] Pasang ke Home Screen
+- [x] Pesan kosong, pesan error, dan keadaan memuat
+- [x] Cek keyboard, kontras, dan ukuran huruf besar
+- [x] Ekspor CSV dan hapus semua data
+- [x] Tes alur utama dengan Playwright
+- [ ] README dengan screenshot dan link demo (link demonya menunggu Vercel)
 
 Selesai kalau Quality Gate 3 dan 5 lolos, dan kamu sudah memakainya sendiri seminggu tanpa kembali ke catatan lama.
 
