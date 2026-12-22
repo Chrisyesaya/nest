@@ -10,7 +10,7 @@ import { dailyAllowance } from '../finance/allowance'
 import { countDays, payPeriod } from '../finance/date'
 import { formatShortDate } from '../format'
 import { defaultCategories } from '../finance/defaultCategories'
-import { checkFirstData, type FirstDraft } from '../finance/firstData'
+import { checkFirstData, type FirstDraft, isAfterPayday } from '../finance/firstData'
 import { type AmountInput, formatRupiah, parseBalance } from '../finance/rupiah'
 import type { LocalDate, NestData } from '../finance/types'
 
@@ -148,7 +148,7 @@ export function StartPage({
             {limitFields(true, 'Tidak ada')}
           </FormSection>
 
-          {draft.payday !== null && today > payPeriod(today, draft.payday).start && (
+          {draft.payday !== null && isAfterPayday(today, draft.payday) && (
             <FormSection
               title="Sejak gajian terakhir"
               hint="Kira-kira saja, di luar tagihan tetap. Kalau dikosongkan, jatah sampai gajian berikutnya bisa terlalu besar."

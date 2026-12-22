@@ -43,11 +43,12 @@ export function checkFirstData(
     if (id in limits && limits[id] === undefined) errors[id] = 'Tulis nominalnya, misalnya 500rb.'
   }
   if (payday === null) errors.payday = 'Pilih tanggal gajianmu.'
-  if (spent === undefined) errors.spent = 'Tulis nominalnya, misalnya 500rb.'
+  const isMidPeriod = payday !== null && isAfterPayday(today, payday)
+  if (isMidPeriod && spent === undefined) errors.spent = 'Tulis nominalnya, misalnya 500rb.'
 
   if (payday === null || Object.keys(errors).length > 0) return { ok: false, errors }
   // Di hari gajian belum ada yang terpakai, jadi isiannya tidak ditampilkan dan tidak dihitung.
-  const spentBefore = spent && today > payPeriod(today, payday).start ? spent : 0
+  const spentBefore = isMidPeriod ? (spent ?? 0) : 0
   return {
     ok: true,
     data: {
@@ -64,6 +65,11 @@ export function checkFirstData(
         .filter(({ isFixed, monthlyLimit }) => !isFixed || monthlyLimit !== null),
     },
   }
+}
+
+/** Benar kalau sudah lewat hari gajian, jadi mungkin sudah ada yang terpakai. */
+export function isAfterPayday(today: LocalDate, payday: number): boolean {
+  return today > payPeriod(today, payday).start
 }
 
 /** Satu pengeluaran tanpa kategori, supaya jatah pertama tidak terlalu besar. Bisa diubah seperti yang lain. */

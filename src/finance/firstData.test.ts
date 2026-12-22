@@ -54,6 +54,10 @@ describe('belanja sebelum memakai Nest', () => {
     // Sisa 600.000 untuk 3 hari sampai gajian tanggal 25.
     expect(dailyAllowance(categories, transactions, '2026-12-22', payday)).toEqual({ status: 'available', amount: 200_000 })
   })
+  test('isian yang tersembunyi di hari gajian tidak menghalangi, walaupun tidak terbaca', () => {
+    expect(check({ spent: undefined }, '2026-12-25').ok).toBe(true)
+    expect(check({ spent: undefined }).ok).toBe(false)
+  })
   test('tidak dihitung kalau mulainya tepat di hari gajian', () => {
     const result = check({ spent: 1_300_000 }, '2026-12-25')
     expect(result.ok && result.data.transactions).toEqual([])
@@ -79,10 +83,10 @@ describe('yang salah ditunjukkan di isiannya', () => {
     })
   })
   test('batas yang tidak terbaca dan tanggal gajian yang belum dipilih', () => {
-    expect(errorsOf({ limits: { makan: undefined }, payday: null, spent: undefined })).toEqual({
+    expect(errorsOf({ limits: { makan: undefined }, payday: null })).toEqual({
       makan: 'Tulis nominalnya, misalnya 500rb.',
       payday: 'Pilih tanggal gajianmu.',
-      spent: 'Tulis nominalnya, misalnya 500rb.',
     })
+    expect(errorsOf({ spent: undefined })).toEqual({ spent: 'Tulis nominalnya, misalnya 500rb.' })
   })
 })
