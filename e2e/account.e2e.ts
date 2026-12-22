@@ -39,8 +39,52 @@ test.describe('sebelum masuk', () => {
     expect(params.get('code_challenge_method')).toBe('s256')
   })
 
+  test('login utuh: dari tombol Google sampai datanya terbuka, dan tetap masuk setelahnya', async ({ page }) => {
+    const problems = collectProblems(page)
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Masuk dengan Google' }).click()
+    await expect(panel(page)).toContainText('Rp1.000.000')
+    await expect(page).toHaveURL('/')
+    expect(JSON.parse((await storedSession(page))!)).toMatchObject({ refresh_token: 'perpanjangan-2' })
+
+    await page.reload()
+    await expect(panel(page)).toContainText('Rp1.000.000')
+    expect(server.requests.filter((request) => request.includes('/auth/'))).toEqual([
+      'GET /auth/v1/authorize',
+      'POST /auth/v1/token',
+    ])
+
+    // Setelah keluar, tidak ada sisa apa pun di perangkat ini.
+    await page.getByRole('link', { name: 'Pengaturan' }).click()
+    await page.getByRole('button', { name: 'Keluar' }).click()
+    await expect(page.getByRole('button', { name: 'Masuk dengan Google' })).toBeVisible()
+    expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([])
+    expect(problems).toEqual([])
+  })
+
+  test('kode login curian tidak bisa dipakai di perangkat lain', async ({ page }) => {
+    // Perangkat ini tidak pernah memulai login, jadi tidak punya buktinya.
+    await page.goto('/?code=kode-login')
+    await expect(page.getByRole('alert')).toContainText('Belum berhasil masuk')
+    expect(await storedSession(page)).toBeNull()
+  })
+
+  test('batal di halaman Google memberi tahu, dan bisa dicoba lagi', async ({ page }) => {
+    server.loginAnswer = { error: 'access_denied', error_description: 'The user denied the request' }
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Masuk dengan Google' }).click()
+    await expect(page.getByRole('alert')).toContainText('Belum berhasil masuk. Coba lagi.')
+    await expect(page).toHaveURL('/')
+
+    server.loginAnswer = { code: 'kode-kedua' }
+    await page.getByRole('button', { name: 'Masuk dengan Google' }).click()
+    await expect(panel(page)).toContainText('Rp1.000.000')
+  })
+
   test('akun selain pemiliknya diarahkan ke demo', async ({ page }) => {
-    await page.goto('/?error=access_denied&error_code=signup_disabled&error_description=Signups+not+allowed')
+    server.loginAnswer = { error: 'access_denied', error_code: 'signup_disabled', error_description: 'Signups not allowed for this instance' }
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Masuk dengan Google' }).click()
     await expect(page.getByRole('alert')).toContainText('bukan pemilik Nest ini')
     await expect(page).toHaveURL('/')
     await page.getByRole('link', { name: 'Coba demonya dulu' }).click()
@@ -259,6 +303,18 @@ test.describe('sesudah masuk', () => {
     expect(server.requests.filter((request) => request.includes('/rest/'))).toEqual([])
   })
 
+  test('sesi diperpanjang sendiri, selalu dengan token yang terbaru', async ({ page }) => {
+    server.canRefresh = true
+    await signIn(page, { isExpired: true })
+    for (const latest of ['perpanjangan-2', 'perpanjangan-3']) {
+      await page.goto('/')
+      await expect(panel(page)).toContainText('Rp1.000.000')
+      const session = JSON.parse((await storedSession(page))!)
+      expect(session.refresh_token).toBe(latest)
+      await page.evaluate((text) => localStorage.setItem('nest-session', text), JSON.stringify({ ...session, expires_at: 1 }))
+    }
+  })
+
   test('sesi yang belum bisa diperpanjang karena offline tidak dianggap berakhir', async ({ page }) => {
     await signIn(page, { isExpired: true })
     server.trouble = 'offline'
@@ -442,9 +498,21 @@ test.describe('pengaturan', () => {
     await expect(page.getByRole('button', { name: 'Masuk dengan Google' })).toBeVisible()
     await expect(page.getByRole('alert')).toHaveCount(0)
     expect(await storedSession(page)).toBeNull()
+    // Token perpanjangannya ikut dicabut di server, jadi salinannya tidak berguna.
+    expect(server.requests).toContain('POST /auth/v1/logout')
     await page.goBack()
     await expect(page.getByText('BCA')).toHaveCount(0)
   })
+})
+
+test('keluar tetap berhasil walaupun sedang offline', async ({ page }) => {
+  await signIn(page)
+  await page.goto('/pengaturan')
+  await expect(page.getByRole('button', { name: /^BCA/ })).toBeVisible()
+  server.trouble = 'offline'
+  await page.getByRole('button', { name: 'Keluar' }).click()
+  await expect(page.getByRole('button', { name: 'Masuk dengan Google' })).toBeVisible()
+  expect(await storedSession(page)).toBeNull()
 })
 
 test('isian pertama yang sudah dibuat di perangkat lain tidak tampil seolah tersimpan', async ({ page }) => {
