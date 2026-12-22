@@ -12,6 +12,13 @@ export function LoginPage({ hasExpired }: { hasExpired: boolean }) {
   // Alasan gagalnya sudah dibaca. Alamatnya dibersihkan supaya tidak muncul lagi saat dimuat ulang.
   useEffect(() => void navigate('/', { replace: true }), [navigate])
 
+  // Tombol Kembali bisa memunculkan halaman ini persis seperti saat ditinggalkan, dengan tombol terkunci.
+  useEffect(() => {
+    const unlock = (event: PageTransitionEvent) => event.persisted && setIsOpening(false)
+    window.addEventListener('pageshow', unlock)
+    return () => window.removeEventListener('pageshow', unlock)
+  }, [])
+
   async function signIn() {
     setIsOpening(true)
     setError(null)
@@ -60,7 +67,8 @@ const EXPIRED = 'Sesimu berakhir. Masuk lagi untuk melanjutkan.'
 /** Google dan Supabase mengirim alasan gagalnya lewat alamat halaman. */
 function readLoginError(): string | null {
   const params = new URLSearchParams(`${location.search.slice(1)}&${location.hash.slice(1)}`)
-  if (!params.has('error')) return null
+  // Kode yang masih tersisa berarti gagal ditukar dengan sesi, dan Supabase tidak mengabarkannya.
+  if (!params.has('error') && !params.has('code')) return null
   return params.get('error_code') === 'signup_disabled'
     ? 'Akun itu bukan pemilik Nest ini. Kamu tetap bisa mencoba demonya.'
     : FAILED
