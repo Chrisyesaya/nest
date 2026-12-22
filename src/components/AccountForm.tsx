@@ -17,10 +17,13 @@ export function AccountForm({ account, onDone }: { account?: Account; onDone: ()
   const { isSaving, error, run } = useSaving(onDone)
   const [edited] = useState<Account>(() => account ?? { id: crypto.randomUUID(), name: '', openingBalance: 0 })
   const [name, setName] = useState(edited.name)
-  const [balance, setBalance] = useState<AmountInput>(() =>
-    account ? accountBalance(account, transactions, today) : null,
-  )
+  const [typedBalance, setTypedBalance] = useState<{ amount: AmountInput } | null>(null)
   const [showErrors, setShowErrors] = useState(false)
+
+  // Selama saldonya tidak diketik, yang dipakai selalu yang terbaru. Mengganti nama saja tidak boleh mengubahnya.
+  const current = accounts.find(({ id }) => id === edited.id) ?? edited
+  const currentBalance = account ? accountBalance(current, transactions, today) : null
+  const balance = typedBalance ? typedBalance.amount : currentBalance
 
   const isTaken = accounts.some(({ id, name: other }) => id !== edited.id && sameName(other, name))
   const nameError = name.trim() === '' ? 'Isi nama akunnya.' : isTaken ? 'Nama akun ini sudah ada.' : undefined
@@ -32,7 +35,8 @@ export function AccountForm({ account, onDone }: { account?: Account; onDone: ()
       setShowErrors(true)
       return
     }
-    const saved = withBalance({ ...edited, name: name.trim() }, balance ?? 0, transactions, today)
+    const renamed = { ...current, name: name.trim() }
+    const saved = typedBalance ? withBalance(renamed, balance ?? 0, transactions, today) : renamed
     void run(() => saveAccount(saved), {
       message: `${saved.name} ${account ? 'diubah' : 'ditambahkan'}`,
       action: undo(() => (account ? saveAccount(account) : deleteAccount(saved.id))),
@@ -61,7 +65,7 @@ export function AccountForm({ account, onDone }: { account?: Account; onDone: ()
         <AmountField
           label="Saldo sekarang"
           amount={balance}
-          onAmountChange={setBalance}
+          onAmountChange={(amount) => setTypedBalance({ amount })}
           parse={parseBalance}
           error={showErrors ? balanceError : undefined}
           placeholder="Rp0"
