@@ -1,5 +1,6 @@
 import { addDays } from './date'
 import type { Draft } from './draft'
+import { compareNewest } from './filter'
 import { parseAmount } from './rupiah'
 import type { Account, Category, LocalDate, Transaction } from './types'
 
@@ -14,7 +15,7 @@ type Context = {
 /** Membaca kalimat seperti "kopi 25rb gopay" atau "transfer 500rb bca ke gopay". */
 export function parseQuickEntry(text: string, context: Context): Draft {
   const mentions = findAccounts(text, context.accounts)
-  const latest = newestFirst(context.history)
+  const latest = context.history.toSorted(compareNewest)
   const defaultAccountId = latest[0]?.accountId ?? context.accounts[0]?.id ?? null
 
   const transfer = findTransfer(text, mentions, defaultAccountId)
@@ -166,10 +167,6 @@ function guessCategory(
   return categories.find(({ keywords }) =>
     keywords.some((keyword) => note.search(wholeWord(escapeRegExp(keyword))) !== -1),
   )
-}
-
-function newestFirst(transactions: Transaction[]): Transaction[] {
-  return transactions.toSorted((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
 }
 
 function toNote(text: string): string {
