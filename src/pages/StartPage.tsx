@@ -8,10 +8,11 @@ import { SaveError } from '../components/SaveError'
 import { useSaving } from '../components/useSaving'
 import { dailyAllowance } from '../finance/allowance'
 import { countDays, payPeriod } from '../finance/date'
+import { formatShortDate } from '../format'
 import { defaultCategories } from '../finance/defaultCategories'
-import { checkFirstData, type FirstData, type FirstDraft } from '../finance/firstData'
+import { checkFirstData, type FirstDraft } from '../finance/firstData'
 import { type AmountInput, formatRupiah, parseBalance } from '../finance/rupiah'
-import type { LocalDate } from '../finance/types'
+import type { LocalDate, NestData } from '../finance/types'
 
 const EXAMPLES = ['Tunai', 'Bank, misalnya BCA', 'E-wallet, misalnya GoPay']
 
@@ -27,7 +28,7 @@ export function StartPage({
   today: LocalDate
   email: string
   signOut: () => Promise<void>
-  onStart: (data: FirstData) => Promise<void>
+  onStart: (data: NestData) => Promise<void>
 }) {
   // Id dibuat sekali di sini, jadi mengirim ulang tidak membuat akun atau kategori ganda.
   const [categories] = useState(() => defaultCategories.map((category) => ({ ...category, id: crypto.randomUUID() })))
@@ -35,12 +36,14 @@ export function StartPage({
     accounts: [newAccount('Tunai'), newAccount(), newAccount()],
     payday: null,
     limits: {},
+    spent: null,
+    spentId: crypto.randomUUID(),
   }))
   const [attempts, setAttempts] = useState(0)
   const { isSaving, error, run } = useSaving(() => {})
   const formRef = useRef<HTMLFormElement>(null)
 
-  const result = checkFirstData(draft, categories)
+  const result = checkFirstData(draft, categories, new Date(), today)
   const errors = attempts > 0 && !result.ok ? result.errors : {}
 
   // Pengguna baru, atau yang baru menghapus semua datanya, mulai lagi dari Hari ini.
@@ -145,6 +148,21 @@ export function StartPage({
             {limitFields(true, 'Tidak ada')}
           </FormSection>
 
+          {draft.payday !== null && today > payPeriod(today, draft.payday).start && (
+            <FormSection
+              title="Sejak gajian terakhir"
+              hint="Kira-kira saja, di luar tagihan tetap. Kalau dikosongkan, jatah sampai gajian berikutnya bisa terlalu besar."
+            >
+              <AmountField
+                label={`Terpakai sejak ${formatShortDate(payPeriod(today, draft.payday).start)}`}
+                amount={draft.spent}
+                onAmountChange={(spent) => setDraft((current) => ({ ...current, spent }))}
+                error={errors.spent}
+                placeholder="Rp0"
+              />
+            </FormSection>
+          )}
+
           {result.ok && <FirstAllowance data={result.data} today={today} />}
 
           <div className="flex flex-col gap-4">
@@ -165,23 +183,19 @@ export function StartPage({
   )
 }
 
-function FirstAllowance({ data: { categories, payday }, today }: { data: FirstData; today: LocalDate }) {
-  const allowance = dailyAllowance(categories, [], today, payday)
-  if (allowance.status !== 'available') return null
-  const { start, end } = payPeriod(today, payday)
-  const days = countDays({ start: today, end })
+function FirstAllowance({ data, today }: { data: NestData; today: LocalDate }) {
+  const allowance = dailyAllowance(data.categories, data.transactions, today, data.payday)
+  if (allowance.status === 'no-budget') return null
+  const days = countDays({ start: today, end: payPeriod(today, data.payday).end })
   return (
-    <FormSection
-      title="Hasilnya"
-      hint={
-        today === start
-          ? undefined
-          : 'Belanja sebelum hari ini belum tercatat, jadi jatah sampai gajian berikutnya bisa lebih besar dari biasanya.'
-      }
-    >
+    <FormSection title="Hasilnya">
       <p className="flex flex-wrap items-baseline justify-between gap-x-4 px-4 py-3">
-        <span>Jatah per hari, {days} hari sampai gajian</span>
-        <span className="font-bold tabular-nums">{formatRupiah(allowance.amount)}</span>
+        <span>
+          {allowance.status === 'available' ? `Jatah per hari, ${days} hari sampai gajian` : 'Anggaran sudah lewat'}
+        </span>
+        <span className="font-bold tabular-nums">
+          {formatRupiah(allowance.status === 'available' ? allowance.amount : allowance.overspent)}
+        </span>
       </p>
     </FormSection>
   )

@@ -96,7 +96,7 @@ Ada empat tab: Hari ini, Transaksi, Anggaran, dan Laporan. Pengaturan dibuka dar
 | --- | --- | --- |
 | Masuk | Login dengan Google, hanya untuk akun pemilik. Orang lain memakai mode demo | Sesi tetap ada setelah browser ditutup |
 | Mode demo | Data contoh, tanpa login, di alamat `/demo` | Bisa dibuka dari halaman login dan tidak menyimpan apa pun ke database |
-| Mulai pertama kali | Satu formulir: akun, saldo, tanggal gajian, dan batas belanja | Pengguna baru langsung melihat jatah harian setelah selesai |
+| Mulai pertama kali | Satu formulir: akun, saldo, tanggal gajian, batas belanja, dan (opsional) yang sudah terpakai sejak gajian, supaya jatah pertama tidak terlalu besar | Pengguna baru langsung melihat jatah harian setelah selesai |
 | Hari ini | Jatah tersisa, grafik harian sejak gajian, transaksi terakhir, total saldo | Angkanya berubah langsung setelah transaksi disimpan |
 | Catat cepat | Ketik “kopi 25rb gopay”, lalu simpan | Nominal, kategori, akun, dan tanggal terbaca, dan bisa dikoreksi sebelum disimpan |
 | Transaksi | Daftar per tanggal, cari, filter, ubah, hapus | Hapus bisa diurungkan |

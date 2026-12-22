@@ -55,7 +55,7 @@ export function AccountStore({
         signOut={signOut}
         onStart={async (first) => {
           await startUsingNest(first)
-          queryClient.setQueryData(queryKey, { ...first, transactions: [] })
+          queryClient.setQueryData(queryKey, first)
           void refetch()
         }}
       />
