@@ -31,9 +31,11 @@ export function parseAmount(text: string): number | null {
 /** Isi kolom nominal. null berarti kosong, undefined berarti ada teksnya tapi tidak terbaca. */
 export type AmountInput = number | null | undefined
 
-/** Saldo boleh nol, berbeda dari nominal transaksi. */
+/** Saldo boleh nol atau minus, berbeda dari nominal transaksi. */
 export function parseBalance(text: string): number | null {
-  return /^(?:rp\.?\s*)?0+$/i.test(text.trim()) ? 0 : parseAmount(text)
+  const [, minus, rest] = /^(-?)(.*)$/s.exec(text.trim())!
+  const amount = /^(?:rp\.?\s*)?0+$/i.test(rest!) ? 0 : parseAmount(rest!)
+  return amount && minus ? -amount : amount
 }
 
 /** Nol ditambahkan sebagai teks, bukan dikali, supaya 5,2jt tidak kena galat pecahan. */

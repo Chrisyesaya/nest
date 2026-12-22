@@ -11,6 +11,20 @@ export function accountBalance(
     .reduce((balance, transaction) => balance + effectOn(account.id, transaction), account.openingBalance)
 }
 
+/**
+ * Mencocokkan saldo hari ini dengan saldo yang sebenarnya, misalnya yang terlihat di aplikasi bank.
+ * Yang disesuaikan saldo awalnya, jadi transaksi yang sudah dicatat tidak berubah.
+ */
+export function withBalance(
+  account: Account,
+  balance: number,
+  transactions: Transaction[],
+  today: LocalDate,
+): Account {
+  const difference = balance - accountBalance(account, transactions, today)
+  return { ...account, openingBalance: account.openingBalance + difference }
+}
+
 export function totalBalance(
   accounts: Account[],
   transactions: Transaction[],

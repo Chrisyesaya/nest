@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { accountBalance, totalBalance } from './balance'
+import { accountBalance, totalBalance, withBalance } from './balance'
 import { accounts, transaction } from './fixtures'
 import { saveById } from './changes'
 
@@ -35,6 +35,15 @@ test('transaksi masa depan baru masuk saldo pada tanggalnya', () => {
 test('transaksi dari bulan dan tahun lalu tetap masuk saldo', () => {
   const old = [transaction({ amount: 100_000, date: '2025-01-01' })]
   expect(accountBalance(bca, old, today)).toBe(4_900_000)
+})
+
+test('saldo yang dicocokkan langsung sesuai, dan transaksinya tidak berubah', () => {
+  const spent = [transaction({ amount: 300_000 }), transaction({ amount: 50_000, date: '2026-12-11' })]
+  const matched = withBalance(bca, 4_650_000, spent, today)
+  expect(accountBalance(matched, spent, today)).toBe(4_650_000)
+  // Yang bertanggal besok tetap baru dipotong besok.
+  expect(accountBalance(matched, spent, '2026-12-11')).toBe(4_600_000)
+  expect(withBalance(bca, accountBalance(bca, spent, today), spent, today)).toEqual(bca)
 })
 
 test('transaksi yang terkirim dua kali hanya dihitung sekali', () => {

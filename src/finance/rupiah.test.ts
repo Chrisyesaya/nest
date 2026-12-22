@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { formatRupiah, isValidAmount, parseAmount } from './rupiah'
+import { formatRupiah, isValidAmount, parseAmount, parseBalance } from './rupiah'
 
 test.each([
   ['25rb', 25_000],
@@ -67,4 +67,17 @@ test('nominal yang ditulis bisa dibaca lagi tanpa berubah', () => {
 test('nominal transaksi harus bulat dan lebih dari nol', () => {
   expect([1, 25_000].every(isValidAmount)).toBe(true)
   expect([0, -1, 1.5, NaN, Infinity].some(isValidAmount)).toBe(false)
+})
+
+test.each([
+  ['0', 0],
+  ['Rp0', 0],
+  ['250rb', 250_000],
+  ['-50rb', -50_000],
+  ['-Rp35.000', -35_000],
+  ['', null],
+  ['-', null],
+  ['banyak', null],
+])('saldo %j dibaca %j', (text, balance) => {
+  expect(parseBalance(text)).toBe(balance)
 })
