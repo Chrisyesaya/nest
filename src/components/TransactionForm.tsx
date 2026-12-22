@@ -7,8 +7,8 @@ import { transactionTitle } from '../format'
 import { useStore } from '../store'
 import { Button } from './Button'
 import { AmountField, SelectField, TextField } from './fields'
-import { useToast } from './Toast'
 import { SaveError } from './SaveError'
+import { undo } from './Toast'
 import { useSaving } from './useSaving'
 
 /** Sama dengan batas di database. */
@@ -30,8 +30,7 @@ export function TransactionForm({
 }) {
   const store = useStore()
   const { accounts, categories, transactions, today } = store
-  const showToast = useToast()
-  const { isSaving, error, run } = useSaving()
+  const { isSaving, error, run } = useSaving(onDone)
 
   // Dibuat sekali saat formulir dibuka, jadi menekan Simpan dua kali tetap satu transaksi.
   const [id] = useState(() => transaction?.id ?? crypto.randomUUID())
@@ -55,7 +54,7 @@ export function TransactionForm({
     if (attempts > 0) formRef.current?.querySelector<HTMLElement>('[aria-invalid=true]')?.focus()
   }, [attempts])
 
-  async function save(event: FormEvent) {
+  function save(event: FormEvent) {
     event.preventDefault()
     if (!result.ok) {
       setAttempts((count) => count + 1)
@@ -66,22 +65,19 @@ export function TransactionForm({
       id,
       createdAt: transaction?.createdAt ?? new Date().toISOString(),
     }
-    if (!(await run(() => store.saveTransaction(saved)))) return
-    showToast({
+    void run(() => store.saveTransaction(saved), {
       message: `${transactionTitle(saved)} ${formatRupiah(saved.amount)} ${transaction ? 'diubah' : 'dicatat'}`,
-      onUndo: () =>
+      action: undo(() =>
         transaction ? store.saveTransaction(transaction) : store.deleteTransaction(saved.id),
+      ),
     })
-    onDone()
   }
 
-  async function remove(removed: Transaction) {
-    if (!(await run(() => store.deleteTransaction(removed.id)))) return
-    showToast({
+  function remove(removed: Transaction) {
+    void run(() => store.deleteTransaction(removed.id), {
       message: `${transactionTitle(removed)} ${formatRupiah(removed.amount)} dihapus`,
-      onUndo: () => store.saveTransaction(removed),
+      action: undo(() => store.saveTransaction(removed)),
     })
-    onDone()
   }
 
   const accountOptions = (

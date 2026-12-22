@@ -1,4 +1,5 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { Button } from '../components/Button'
 import { AmountField, SelectField } from '../components/fields'
 import { FormSection } from '../components/FormSection'
@@ -36,11 +37,15 @@ export function StartPage({
     limits: {},
   }))
   const [attempts, setAttempts] = useState(0)
-  const { isSaving, error, run } = useSaving()
+  const { isSaving, error, run } = useSaving(() => {})
   const formRef = useRef<HTMLFormElement>(null)
 
   const result = checkFirstData(draft, categories)
   const errors = attempts > 0 && !result.ok ? result.errors : {}
+
+  // Pengguna baru, atau yang baru menghapus semua datanya, mulai lagi dari Hari ini.
+  const navigate = useNavigate()
+  useEffect(() => void navigate('/', { replace: true }), [navigate])
 
   useEffect(() => {
     if (attempts > 0) formRef.current?.querySelector<HTMLElement>('[aria-invalid=true]')?.focus()

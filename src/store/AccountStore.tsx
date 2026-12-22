@@ -37,10 +37,10 @@ export function AccountStore({
       throw failure
     }
     // Muatan yang sedang berjalan bisa berisi data sebelum perubahan ini, jadi jangan sampai menimpanya.
-    const isRefreshing = queryClient.isFetching({ queryKey }) > 0
+    const needsRefresh = queryClient.isFetching({ queryKey }) > 0 || error !== null
     await queryClient.cancelQueries({ queryKey })
     queryClient.setQueryData<NestData | null>(queryKey, (current) => current && apply(current))
-    if (isRefreshing) void refetch()
+    if (needsRefresh) void refetch()
   }
 
   if (data === undefined) {

@@ -8,14 +8,13 @@ import { Button } from './Button'
 import { DeleteButton } from './DeleteButton'
 import { AmountField, TextField } from './fields'
 import { SaveError } from './SaveError'
-import { useToast } from './Toast'
+import { undo } from './Toast'
 import { useSaving } from './useSaving'
 
 /** Tanpa account: menambah akun baru. */
 export function AccountForm({ account, onDone }: { account?: Account; onDone: () => void }) {
   const { accounts, transactions, today, saveAccount, deleteAccount } = useStore()
-  const showToast = useToast()
-  const { isSaving, error, run } = useSaving()
+  const { isSaving, error, run } = useSaving(onDone)
   const [edited] = useState<Account>(() => account ?? { id: crypto.randomUUID(), name: '', openingBalance: 0 })
   const [name, setName] = useState(edited.name)
   const [balance, setBalance] = useState<AmountInput>(() =>
@@ -27,25 +26,24 @@ export function AccountForm({ account, onDone }: { account?: Account; onDone: ()
   const nameError = name.trim() === '' ? 'Isi nama akunnya.' : isTaken ? 'Nama akun ini sudah ada.' : undefined
   const balanceError = balance === undefined ? 'Tulis saldonya, misalnya 250rb.' : undefined
 
-  async function save(event: FormEvent) {
+  function save(event: FormEvent) {
     event.preventDefault()
     if (nameError || balance === undefined) {
       setShowErrors(true)
       return
     }
     const saved = withBalance({ ...edited, name: name.trim() }, balance ?? 0, transactions, today)
-    if (!(await run(() => saveAccount(saved)))) return
-    showToast({
+    void run(() => saveAccount(saved), {
       message: `${saved.name} ${account ? 'diubah' : 'ditambahkan'}`,
-      onUndo: () => (account ? saveAccount(account) : deleteAccount(saved.id)),
+      action: undo(() => (account ? saveAccount(account) : deleteAccount(saved.id))),
     })
-    onDone()
   }
 
-  async function remove() {
-    if (!(await run(() => deleteAccount(edited.id)))) return
-    showToast({ message: `${edited.name} dihapus`, onUndo: () => saveAccount(edited) })
-    onDone()
+  function remove() {
+    void run(() => deleteAccount(edited.id), {
+      message: `${edited.name} dihapus`,
+      action: undo(() => saveAccount(edited)),
+    })
   }
 
   return (

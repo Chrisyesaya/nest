@@ -8,7 +8,7 @@ import { Group, rowClass } from '../components/Group'
 import { Page, PanelFigure } from '../components/Page'
 import { SaveError } from '../components/SaveError'
 import { Sheet } from '../components/Sheet'
-import { useToast } from '../components/Toast'
+import { undo } from '../components/Toast'
 import { useSaving } from '../components/useSaving'
 import { accountBalance, totalBalance } from '../finance/balance'
 import { toCsv } from '../finance/csv'
@@ -98,13 +98,13 @@ export function SettingsPage() {
 
 function PaydaySetting() {
   const { payday, savePayday } = useStore()
-  const showToast = useToast()
-  const { isSaving, error, run } = useSaving()
+  const { isSaving, error, run } = useSaving(() => {})
 
-  async function change(next: number) {
-    if (!(await run(() => savePayday(next)))) return
-    showToast({ message: `Gajian tiap tanggal ${next}`, onUndo: () => savePayday(payday) })
-  }
+  const change = (next: number) =>
+    run(() => savePayday(next), {
+      message: `Gajian tiap tanggal ${next}`,
+      action: undo(() => savePayday(payday)),
+    })
 
   return (
     <div>
@@ -132,14 +132,7 @@ function PaydaySetting() {
 
 function DeleteEverything({ onExport, onDone }: { onExport: () => void; onDone: () => void }) {
   const { user, transactions, deleteEverything } = useStore()
-  const showToast = useToast()
-  const { isSaving, error, run } = useSaving()
-
-  async function remove() {
-    if (!(await run(deleteEverything))) return
-    onDone()
-    showToast({ message: user ? 'Semua data dihapus' : 'Data contoh kembali seperti semula' })
-  }
+  const { isSaving, error, run } = useSaving(onDone)
 
   return (
     <div className="flex flex-col gap-4">
@@ -156,7 +149,7 @@ function DeleteEverything({ onExport, onDone }: { onExport: () => void; onDone: 
         label="Hapus semua data"
         consequence={user ? 'Yakin? Data yang sudah dihapus tidak bisa dikembalikan.' : undefined}
         isBusy={isSaving}
-        onDelete={remove}
+        onDelete={() => run(deleteEverything, user ? undefined : { message: 'Data contoh kembali seperti semula' })}
       />
     </div>
   )

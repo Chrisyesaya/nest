@@ -6,7 +6,7 @@ import { Button } from './Button'
 import { DeleteButton } from './DeleteButton'
 import { AmountField, TextField } from './fields'
 import { SaveError } from './SaveError'
-import { useToast } from './Toast'
+import { undo } from './Toast'
 import { useSaving } from './useSaving'
 
 const newCategory = (): Category => ({
@@ -21,8 +21,7 @@ const newCategory = (): Category => ({
 /** Nama, batas per bulan, dan penanda tagihan tetap. Tanpa category: menambah kategori baru. */
 export function CategoryForm({ category, onDone }: { category?: Category; onDone: () => void }) {
   const { categories, transactions, saveCategory, deleteCategory } = useStore()
-  const showToast = useToast()
-  const { isSaving, error, run } = useSaving()
+  const { isSaving, error, run } = useSaving(onDone)
   const [edited] = useState(() => category ?? newCategory())
   const [name, setName] = useState(edited.name)
   const [limit, setLimit] = useState<AmountInput>(edited.monthlyLimit)
@@ -35,28 +34,24 @@ export function CategoryForm({ category, onDone }: { category?: Category; onDone
   const nameError = name.trim() === '' ? 'Isi nama kategorinya.' : isTaken ? 'Nama ini sudah dipakai.' : undefined
   const usedCount = transactions.filter(({ categoryId }) => categoryId === edited.id).length
 
-  async function save(event: FormEvent) {
+  function save(event: FormEvent) {
     event.preventDefault()
     if (nameError || limit === undefined) {
       setShowErrors(true)
       return
     }
     const saved = { ...edited, name: name.trim(), monthlyLimit: limit, isFixed }
-    if (!(await run(() => saveCategory(saved)))) return
-    showToast({
+    void run(() => saveCategory(saved), {
       message: `${saved.name} ${category ? 'diubah' : 'ditambahkan'}`,
-      onUndo: () => (category ? saveCategory(category) : deleteCategory(saved.id)),
+      action: undo(() => (category ? saveCategory(category) : deleteCategory(saved.id))),
     })
-    onDone()
   }
 
-  async function remove() {
-    if (!(await run(() => deleteCategory(edited.id)))) return
-    showToast({
+  function remove() {
+    void run(() => deleteCategory(edited.id), {
       message: `${edited.name} dihapus`,
-      onUndo: usedCount === 0 ? () => saveCategory(edited) : undefined,
+      action: usedCount === 0 ? undo(() => saveCategory(edited)) : undefined,
     })
-    onDone()
   }
 
   return (

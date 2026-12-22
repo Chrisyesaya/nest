@@ -4,6 +4,7 @@ import { hadSession, supabase } from './supabase'
 
 // Supabase bisa mencoba memperpanjang sesi sampai setengah menit. Pengguna tidak perlu menunggu selama itu.
 const PATIENCE_MS = 6_000
+const OFFLINE_PATIENCE_MS = 500
 
 type Auth =
   | { status: 'checking' }
@@ -18,7 +19,7 @@ export function useAuth() {
 
   useEffect(() => {
     async function readSession() {
-      const timer = setTimeout(() => setAuth({ status: 'unreachable' }), navigator.onLine ? PATIENCE_MS : 0)
+      const timer = setTimeout(() => setAuth({ status: 'unreachable' }), navigator.onLine ? PATIENCE_MS : OFFLINE_PATIENCE_MS)
       const { data, error } = await supabase.auth.getSession()
       clearTimeout(timer)
       if (data.session) setAuth({ status: 'signed-in', user: data.session.user })

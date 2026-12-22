@@ -1,22 +1,37 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { reasonOf } from '../failure'
+import { type ToastContent, useToast } from './Toast'
 
-/** Menyimpan sambil mengunci tombolnya. Kalau gagal, isian tetap ada dan pesannya ditampilkan. */
-export function useSaving() {
+/**
+ * Menyimpan isi formulir sambil mengunci tombolnya. Kalau gagal, isiannya tetap ada dan alasannya
+ * ditampilkan. Formulir yang ditutup sebelum selesai tetap dikabari hasilnya lewat toast.
+ */
+export function useSaving(onDone: () => void) {
+  const showToast = useToast()
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  /** Benar kalau berhasil. */
-  async function run(save: () => Promise<void>): Promise<boolean> {
-    if (isSaving) return false
+  const isOpen = useRef(true)
+  useEffect(() => {
+    isOpen.current = true
+    return () => {
+      isOpen.current = false
+    }
+  }, [])
+
+  async function run(save: () => Promise<void>, success?: ToastContent) {
+    if (isSaving) return
     setIsSaving(true)
     setError(null)
     try {
       await save()
-      return true
+      if (success) showToast(success)
+      // Formulir lain mungkin sudah dibuka. Jangan sampai ikut tertutup.
+      if (isOpen.current) onDone()
     } catch (failure) {
-      setError(`Belum tersimpan. ${reasonOf(failure)}`)
-      return false
+      const message = `Belum tersimpan. ${reasonOf(failure)}`
+      if (isOpen.current) setError(message)
+      else showToast({ message, action: { label: 'Coba lagi', run: () => run(save, success) }, isProblem: true })
     } finally {
       setIsSaving(false)
     }
