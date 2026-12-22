@@ -1,12 +1,12 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { createContext, type ReactNode, useContext, useEffect, useState } from 'react'
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react'
 import { reasonOf } from '../failure'
 
 export type ToastContent = {
   message: string
   /** Tombol di samping pesannya, misalnya Urungkan. */
   action?: { label: string; run: () => Promise<void> }
-  /** Masalah tampil lebih lama, supaya tidak terlewat. */
+  /** Masalah tetap tampil sampai dicoba lagi atau ditutup. */
   isProblem?: boolean
 }
 
@@ -17,29 +17,40 @@ const ToastContext = createContext<(toast: ToastContent) => void>(() => {})
 export const useToast = () => useContext(ToastContext)
 
 const VISIBLE_MS = 6_000
-const PROBLEM_MS = 30_000
 
 /** Kabar singkat setelah suatu tindakan, dengan satu pilihan lanjutan kalau ada. */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<ToastContent | null>(null)
+  // Dipisah, supaya kabar berhasil tidak pernah menggeser yang belum tersimpan.
+  const [problems, setProblems] = useState<ToastContent[]>([])
+
+  const show = useCallback((content: ToastContent) => {
+    if (content.isProblem) setProblems((current) => [...current, content])
+    else setToast(content)
+  }, [])
+
+  function dismiss(content: ToastContent) {
+    setProblems((current) => current.filter((item) => item !== content))
+    setToast((current) => (current === content ? null : current))
+  }
 
   useEffect(() => {
     if (!toast) return
-    const timer = setTimeout(() => setToast(null), toast.isProblem ? PROBLEM_MS : VISIBLE_MS)
+    const timer = setTimeout(() => setToast(null), VISIBLE_MS)
     return () => clearTimeout(timer)
   }, [toast])
 
-  async function act(action: NonNullable<ToastContent['action']>) {
-    setToast(null)
+  async function act(content: ToastContent) {
+    dismiss(content)
     try {
-      await action.run()
+      await content.action!.run()
     } catch (failure) {
-      setToast({ message: `Belum berhasil. ${reasonOf(failure)}`, action, isProblem: true })
+      show({ message: `Belum berhasil. ${reasonOf(failure)}`, action: content.action, isProblem: true })
     }
   }
 
   return (
-    <ToastContext value={setToast}>
+    <ToastContext value={show}>
       {children}
       {/* Di HP tepat di atas tab bar. */}
       <div
@@ -47,28 +58,43 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         className="fixed inset-x-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:right-8 md:bottom-8 md:left-auto md:w-96"
       >
         <AnimatePresence>
-          {toast && (
+          {[...problems, ...(toast ? [toast] : [])].map((content) => (
             <motion.div
+              key={keyOf(content)}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="flex min-h-14 items-center justify-between gap-2 rounded-group bg-ink px-4 text-caption text-surface has-[button]:pr-0"
+              className="mt-2 flex min-h-14 flex-wrap items-center justify-end gap-x-2 rounded-group bg-ink px-4 text-caption text-surface has-[button]:pr-0"
             >
-              <span className="min-w-0 py-2 break-words">{toast.message}</span>
-              {toast.action && (
-                <button
-                  type="button"
-                  onClick={() => act(toast.action!)}
-                  className="min-h-touch shrink-0 rounded-group px-4 font-semibold -outline-offset-4 outline-surface hover:opacity-80"
-                >
-                  {toast.action.label}
-                </button>
-              )}
+              <span className="min-w-0 grow basis-40 py-2 break-words">{content.message}</span>
+              {content.isProblem && <ToastButton label="Tutup" onClick={() => dismiss(content)} />}
+              {content.action && <ToastButton label={content.action.label} onClick={() => act(content)} />}
             </motion.div>
-          )}
+          ))}
         </AnimatePresence>
       </div>
     </ToastContext>
   )
+}
+
+function ToastButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="min-h-touch shrink-0 rounded-group px-4 font-semibold -outline-offset-4 outline-surface hover:opacity-80"
+    >
+      {label}
+    </button>
+  )
+}
+
+const keys = new WeakMap<ToastContent, number>()
+let lastKey = 0
+
+/** Isinya bisa sama persis, jadi kuncinya mengikuti objeknya. */
+function keyOf(content: ToastContent): number {
+  if (!keys.has(content)) keys.set(content, ++lastKey)
+  return keys.get(content)!
 }
