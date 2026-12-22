@@ -13,8 +13,9 @@ Aplikasi keuangan pribadi. Sumber kebenaran: `docs/PRD.md`. Jangan menambah fitu
 - `src/theme.css`: satu-satunya tempat warna, huruf, dan ukuran
 - `src/components/`: komponen yang dipakai bersama
 - `src/pages/`: satu berkas per layar
+- `src/finance/`: logika nominal, jatah, saldo, dan catat cepat, tanpa React
 - `src/tabs.ts`: daftar tab, dipakai navigasi dan route
-- Logika hitungan keuangan ditaruh terpisah dari komponen dan punya tes sendiri
+- Setiap logika di `src/finance/` punya tes di berkas sebelahnya
 
 ## Tampilan
 
