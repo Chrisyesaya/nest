@@ -15,6 +15,8 @@ Aplikasi keuangan pribadi. Sumber kebenaran: `docs/PRD.md`. Jangan menambah fitu
 - `src/pages/`: satu berkas per layar
 - `src/finance/`: logika nominal, jatah, saldo, dan catat cepat, tanpa React
 - `src/tabs.ts`: daftar tab, dipakai navigasi dan route
+- `src/store.tsx`: data dan aksi yang dipakai layar. Mode demo hanya di memori
+- `src/demo/`: data contoh fiktif
 - Setiap logika di `src/finance/` punya tes di berkas sebelahnya
 
 ## Tampilan
