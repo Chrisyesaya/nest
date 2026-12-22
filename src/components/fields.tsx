@@ -1,4 +1,5 @@
-import { type ComponentProps, type ReactNode, useId, useState } from 'react'
+import { type ComponentProps, type ReactNode, useId, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { formatRupiah, parseAmount } from '../finance/rupiah'
 
 const controlClass =
@@ -78,14 +79,26 @@ export function AmountField({
   placeholder?: string
 }) {
   const [typed, setTyped] = useState<string | null>(null)
+  const isJustFocused = useRef(false)
   return (
     <TextField
       {...props}
       inputMode="decimal"
       autoComplete="off"
       value={typed ?? (amount === null ? '' : formatRupiah(amount))}
-      onFocus={() => setTyped((text) => text ?? (amount === null ? '' : String(amount)))}
+      // Seluruh nominal dipilih, supaya yang diketik menggantikan angka lama dan tidak menyambungnya.
+      onFocus={({ currentTarget: input }) => {
+        flushSync(() => setTyped((text) => text ?? (amount === null ? '' : String(amount))))
+        input.select()
+        isJustFocused.current = true
+      }}
+      onClick={({ currentTarget: input }) => {
+        // Klik pertama menaruh kursor setelah fokus, jadi nominalnya perlu dipilih lagi.
+        if (isJustFocused.current) input.select()
+        isJustFocused.current = false
+      }}
       onChange={(event) => {
+        isJustFocused.current = false
         setTyped(event.target.value)
         onAmountChange(parseAmount(event.target.value), event.target.value)
       }}
