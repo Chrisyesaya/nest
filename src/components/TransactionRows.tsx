@@ -24,9 +24,9 @@ export function TransactionRows({
       {transactions.map((transaction) => (
         <CollapsingRow key={transaction.id}>
           <button type="button" onClick={() => onSelect(transaction)} className={rowClass}>
-            <span className="min-w-0">
-              <span className="block truncate font-medium">{transactionTitle(transaction)}</span>
-              <span className="block truncate text-caption text-ink-secondary">
+            <span className="min-w-0 grow basis-40">
+              <span className="line-clamp-2 font-medium break-words">{transactionTitle(transaction)}</span>
+              <span className="line-clamp-2 text-caption text-ink-secondary">
                 {transactionDetail(transaction, accounts, categories)}
                 {showDay && ` · ${formatDay(transaction.date, today)}`}
               </span>

@@ -52,7 +52,7 @@ export function TransactionsPage() {
         placeholder="Cari catatan atau kategori"
         className="min-h-12 w-full appearance-none rounded-group bg-surface px-4 text-ink placeholder:text-ink-secondary"
       />
-      <div className="mt-2 grid grid-cols-3 gap-2">
+      <div className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] gap-2">
         <FilterSelect label="Kategori" value={get('kategori')} onChange={(event) => set('kategori', event.target.value)}>
           <option value="">Kategori</option>
           {categories.map(({ id, name }) => (

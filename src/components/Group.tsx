@@ -27,6 +27,6 @@ export function Group({
   )
 }
 
-/** Untuk tombol atau link yang mengisi satu baris daftar. */
+/** Untuk tombol atau link yang mengisi satu baris daftar. Nominalnya turun ke bawah kalau tidak muat. */
 export const rowClass =
-  'flex min-h-touch w-full items-center justify-between gap-4 px-4 py-3 text-left -outline-offset-2 hover:bg-canvas/60 active:bg-canvas'
+  'flex min-h-touch w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 text-left -outline-offset-2 hover:bg-canvas/60 active:bg-canvas'

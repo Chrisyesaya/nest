@@ -39,7 +39,7 @@ export function SettingsPage() {
         {accounts.map((account) => (
           <li key={account.id}>
             <button type="button" onClick={() => setSheet({ account })} className={rowClass}>
-              <span className="min-w-0 truncate font-medium">{account.name}</span>
+              <span className="min-w-0 grow basis-24 font-medium break-words">{account.name}</span>
               <span className="shrink-0 tabular-nums">
                 {formatRupiah(accountBalance(account, transactions, today))}
               </span>
