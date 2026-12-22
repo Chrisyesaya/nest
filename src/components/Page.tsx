@@ -1,11 +1,54 @@
 import type { ReactNode } from 'react'
 
-export function Page({ title, children }: { title: string; children: ReactNode }) {
+const widthClass = 'mx-auto w-full max-w-5xl px-4 md:px-8'
+
+/** Panel berwarna berisi judul dan hal terpenting di layar itu, lalu isinya di bawah. */
+export function Page({
+  title,
+  panel,
+  isOver = false,
+  children,
+}: {
+  title: string
+  panel: ReactNode
+  /** Panel menjadi merah kalau anggarannya lewat. */
+  isOver?: boolean
+  children: ReactNode
+}) {
   return (
     <>
       <title>{`${title} · Nest`}</title>
-      <h1 className="mb-4 text-title font-bold tracking-tight">{title}</h1>
-      {children}
+      <header
+        data-panel
+        className={`pt-[calc(1.25rem+env(safe-area-inset-top))] pb-6 text-surface md:pt-8 md:pb-8 ${isOver ? 'bg-panel-over' : 'bg-panel'}`}
+      >
+        <div className={widthClass}>
+          <h1 className="mb-4 text-title font-bold">{title}</h1>
+          {panel}
+        </div>
+      </header>
+      <div className={`${widthClass} flex flex-col gap-8 pt-6 md:pt-8`}>{children}</div>
     </>
+  )
+}
+
+/** Satu angka utama di panel, dengan keterangan di atas dan di bawahnya. */
+export function PanelFigure({
+  label,
+  detail,
+  size = 'text-figure',
+  children,
+}: {
+  label: ReactNode
+  detail: ReactNode
+  size?: 'text-figure' | 'text-allowance'
+  children: ReactNode
+}) {
+  return (
+    <div>
+      <p className="font-medium">{label}</p>
+      <p className={`${size} mt-1 font-bold tracking-tight break-words tabular-nums`}>{children}</p>
+      <p className="mt-2 text-caption text-pretty text-surface/85 tabular-nums">{detail}</p>
+    </div>
   )
 }

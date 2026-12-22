@@ -27,22 +27,22 @@ export function SpendingChart({ amounts, period, today }: Props) {
   }
 
   return (
-    <section aria-label="Belanja per hari" className="mt-8 rounded-group bg-surface p-4">
+    <section aria-label="Belanja harian">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <h2 className="font-semibold">Belanja per hari</h2>
-        <p className="text-caption text-ink-secondary tabular-nums">
-          {dayLabel} <span className="font-semibold text-ink">{formatRupiah(amount)}</span>
+        <h2 className="font-medium">Belanja harian</h2>
+        <p className="text-caption text-surface/85 tabular-nums">
+          {dayLabel} <span className="font-bold text-surface">{formatRupiah(amount)}</span>
         </p>
       </div>
 
       <div
-        className="relative mt-4 outline-offset-4 outline-accent has-focus-visible:outline-2"
+        className="relative mt-4 outline-offset-4 outline-surface has-focus-visible:outline-2"
         onPointerMove={pickAt}
         onPointerLeave={() => setPicked(null)}
       >
-        <div aria-hidden className="flex h-24 items-end gap-0.5 border-b border-separator">
+        <div aria-hidden className="flex h-28 items-end gap-0.5 border-b border-surface/40">
           {Array.from({ length: dayCount }, (_, index) => {
-            const color = index >= lastDay ? 'bg-separator' : index + 1 === day ? 'bg-ink' : 'bg-accent'
+            const color = index >= lastDay ? 'bg-surface/20' : index + 1 === day ? 'bg-surface' : 'bg-surface/50'
             return (
               <div
                 key={index}
@@ -65,11 +65,10 @@ export function SpendingChart({ amounts, period, today }: Props) {
         />
       </div>
 
-      <div aria-hidden className="mt-1 flex justify-between text-caption text-ink-secondary">
+      <div aria-hidden className="mt-1.5 flex justify-between text-caption text-surface/85">
         <span>{formatShortDate(period.start)}</span>
         <span>{formatShortDate(period.end)}</span>
       </div>
-      <p className="mt-2 text-caption text-ink-secondary">Tagihan tetap tidak ikut dihitung.</p>
     </section>
   )
 }

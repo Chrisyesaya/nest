@@ -25,13 +25,13 @@ export function TransactionRows({
         <CollapsingRow key={transaction.id}>
           <button type="button" onClick={() => onSelect(transaction)} className={rowClass}>
             <span className="min-w-0">
-              <span className="block truncate">{transactionTitle(transaction)}</span>
+              <span className="block truncate font-medium">{transactionTitle(transaction)}</span>
               <span className="block truncate text-caption text-ink-secondary">
                 {transactionDetail(transaction, accounts, categories)}
                 {showDay && ` · ${formatDay(transaction.date, today)}`}
               </span>
             </span>
-            <span className="shrink-0 tabular-nums">
+            <span className="shrink-0 font-semibold tabular-nums">
               {transaction.type === 'income' && '+'}
               {formatRupiah(transaction.amount)}
             </span>

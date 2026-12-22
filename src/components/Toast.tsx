@@ -22,10 +22,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext value={setToast}>
       {children}
-      {/* Di HP sejajar dengan tombol tambah, jadi tidak menutupinya. */}
+      {/* Di HP tepat di atas tab bar. */}
       <div
         role="status"
-        className="fixed right-22 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-4 md:right-10 md:bottom-10 md:left-auto md:w-96"
+        className="fixed inset-x-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:right-8 md:bottom-8 md:left-auto md:w-96"
       >
         <AnimatePresence>
           {toast && (

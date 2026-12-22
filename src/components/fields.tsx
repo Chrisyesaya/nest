@@ -2,7 +2,7 @@ import { type ComponentProps, type ReactNode, useId, useState } from 'react'
 import { formatRupiah, parseAmount } from '../finance/rupiah'
 
 const controlClass =
-  'min-h-touch min-w-0 flex-1 appearance-none bg-transparent text-right outline-none placeholder:text-ink-secondary'
+  'min-h-12 min-w-0 flex-1 appearance-none bg-transparent text-right font-medium outline-none placeholder:font-normal placeholder:text-ink-secondary'
 
 type FieldProps = { label: string; error?: string }
 type ControlProps = { id: string; 'aria-invalid': boolean; 'aria-describedby'?: string }

@@ -24,7 +24,7 @@ describe.each(tabs)('tab $label', ({ path, label }) => {
 
   test('hanya tab ini yang ditandai aktif', () => {
     const active = [...render(path).matchAll(/<a[^>]*aria-current="page"[^>]*>(.*?)<\/a>/g)]
-    expect(active.map((match) => match[1])).toEqual([label])
+    expect(active.map((match) => match[1]!.replace(/<svg.*<\/svg>/, ''))).toEqual([label])
   })
 })
 

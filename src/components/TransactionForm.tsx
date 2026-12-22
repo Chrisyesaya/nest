@@ -104,16 +104,16 @@ export function TransactionForm({
           autoComplete="off"
           autoCapitalize="none"
           enterKeyHint="done"
-          className="min-h-14 w-full rounded-group border-2 border-accent bg-surface px-4 outline-none placeholder:text-ink-secondary"
+          className="min-h-16 w-full rounded-group border-2 border-accent bg-surface px-4 text-lead font-semibold outline-none placeholder:font-normal placeholder:text-ink-secondary"
         />
       )}
 
-      <fieldset className="flex min-w-0 flex-wrap rounded-group bg-separator/60 p-0.5">
+      <fieldset className="flex min-w-0 flex-wrap rounded-group bg-separator p-1">
         <legend className="sr-only">Jenis transaksi</legend>
         {TYPES.map(([type, label]) => (
           <label
             key={type}
-            className="flex min-h-touch grow basis-24 cursor-pointer items-center justify-center rounded-group text-caption outline-accent has-checked:bg-surface has-checked:font-semibold has-focus-visible:outline-2"
+            className="flex min-h-touch grow basis-24 cursor-pointer items-center justify-center rounded-inner text-caption outline-accent has-checked:bg-surface has-checked:font-semibold has-focus-visible:outline-2"
           >
             <input
               type="radio"
