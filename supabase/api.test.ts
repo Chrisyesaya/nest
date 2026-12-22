@@ -1,8 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { loadEnv } from 'vite'
 import { beforeAll, describe, expect, test, vi } from 'vitest'
-import type { FirstData } from '../src/finance/firstData'
-import type { Transaction } from '../src/finance/types'
+import type { NestData, Transaction } from '../src/finance/types'
 import { deleteEverything, loadData, save, startUsingNest } from '../src/server/api'
 
 /**
@@ -27,8 +26,9 @@ vi.mock('../src/server/supabase', () => ({
 
 const id = (owner: 'a' | 'b', number: number) => `${owner}0000000-0000-4000-8000-${String(number).padStart(12, '0')}`
 
-const firstData = (owner: 'a' | 'b'): FirstData => ({
+const firstData = (owner: 'a' | 'b'): NestData => ({
   payday: 25,
+  transactions: [],
   accounts: [
     { id: id(owner, 1), name: 'Tunai', openingBalance: 0 },
     { id: id(owner, 2), name: 'BCA', openingBalance: Number.MAX_SAFE_INTEGER },

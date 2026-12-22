@@ -96,8 +96,9 @@ end;
 $$;
 
 -- Mengisi data pertama kali sekaligus, supaya tidak ada pengguna yang datanya baru setengah jadi.
--- Bentuk accounts dan categories sama dengan kolom tabelnya.
-create function public.start_using_nest(payday smallint, accounts jsonb, categories jsonb) returns void
+-- Bentuk accounts, categories, dan transactions sama dengan kolom tabelnya.
+create function public.start_using_nest(payday smallint, accounts jsonb, categories jsonb, transactions jsonb)
+returns void
 language plpgsql set search_path = '' as $$
 begin
   insert into public.settings (payday) values (start_using_nest.payday);
@@ -113,6 +114,11 @@ begin
       jsonb_to_recordset(start_using_nest.categories)
         as (id uuid, name text, type text, monthly_limit bigint, is_fixed boolean, keywords text[])
     ) with ordinality as row (id, name, type, monthly_limit, is_fixed, keywords, position);
+  insert into public.transactions (id, type, amount, date, note, account_id, to_account_id, category_id, created_at)
+    select id, type, amount, date, note, account_id, to_account_id, category_id, created_at
+    from jsonb_to_recordset(start_using_nest.transactions)
+      as row (id uuid, type text, amount bigint, date date, note text, account_id uuid, to_account_id uuid,
+        category_id uuid, created_at timestamptz);
 end;
 $$;
 

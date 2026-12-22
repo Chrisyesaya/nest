@@ -54,7 +54,7 @@ beforeAll(async () => {
 // Ani punya id 1 sampai 4, Budi 11 sampai 13.
 beforeEach(async () => {
   await db.exec('truncate settings, accounts, categories, transactions')
-  await as(ani, `select start_using_nest(25::smallint, $1, $2)`, [
+  await as(ani, `select start_using_nest(25::smallint, $1, $2, '[]')`, [
     JSON.stringify([
       { id: id(1), name: 'BCA', opening_balance: 1_000_000 },
       { id: id(2), name: 'GoPay', opening_balance: 50_000 },
@@ -64,7 +64,7 @@ beforeEach(async () => {
       { id: id(4), name: 'Gaji', type: 'income', monthly_limit: null, is_fixed: false, keywords: [] },
     ]),
   ])
-  await as(budi, `select start_using_nest(1::smallint, $1, $2)`, [
+  await as(budi, `select start_using_nest(1::smallint, $1, $2, '[]')`, [
     JSON.stringify([{ id: id(11), name: 'Mandiri', opening_balance: 0 }]),
     JSON.stringify([
       { id: id(13), name: 'Makan', type: 'expense', monthly_limit: null, is_fixed: false, keywords: [] },
@@ -177,21 +177,28 @@ describe('mulai dan hapus data', () => {
     await as(budi, 'select delete_my_data()')
     const accounts = JSON.stringify([{ id: id(21), name: 'Tunai', opening_balance: 0 }])
     const broken = JSON.stringify([{ id: id(22), name: '', type: 'expense', is_fixed: false, keywords: [] }])
-    await expect(as(budi, 'select start_using_nest(1::smallint, $1, $2)', [accounts, broken])).rejects.toThrow('check constraint')
+    await expect(as(budi, `select start_using_nest(1::smallint, $1, $2, '[]')`, [accounts, broken])).rejects.toThrow('check constraint')
     expect(await as(budi, 'select * from accounts')).toEqual([])
     expect(await as(budi, 'select * from settings')).toEqual([])
   })
 
+  it('belanja sebelum memakai Nest ikut tersimpan di isian pertama', async () => {
+    await as(budi, 'select delete_my_data()')
+    const account = { id: id(21), name: 'Tunai', opening_balance: 900_000 }
+    const spent = { id: id(121), type: 'expense', amount: 400_000, date: '2026-12-21', note: '', account_id: id(21), created_at: '2026-12-22T03:00:00Z' }
+    await as(budi, `select start_using_nest(25::smallint, $1, '[]', $2)`, [JSON.stringify([account]), JSON.stringify([spent])])
+    expect(await as(budi, 'select amount, account_id from transactions')).toEqual([{ amount: 400_000, account_id: id(21) }])
+  })
   it('urutan akun mengikuti isian pertama', async () => {
     await as(budi, 'select delete_my_data()')
     const names = ['Tunai', 'BCA', 'GoPay', 'Dana', 'Mandiri']
     const accounts = names.map((name, index) => ({ id: id(60 - index), name, opening_balance: 0 }))
-    await as(budi, `select start_using_nest(1::smallint, $1, '[]')`, [JSON.stringify(accounts)])
+    await as(budi, `select start_using_nest(1::smallint, $1, '[]', '[]')`, [JSON.stringify(accounts)])
     const rows = await as(budi, 'select name from accounts order by created_at')
     expect(rows.map(({ name }) => name)).toEqual(names)
   })
   it('pengisian pertama tidak bisa dua kali', async () => {
-    await expect(as(ani, `select start_using_nest(1::smallint, '[]', '[]')`)).rejects.toThrow('duplicate key')
+    await expect(as(ani, `select start_using_nest(1::smallint, '[]', '[]', '[]')`)).rejects.toThrow('duplicate key')
   })
 
   it('menghapus semua data hanya mengenai milik sendiri', async () => {
