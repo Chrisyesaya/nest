@@ -154,6 +154,11 @@ describe('transfer', () => {
 })
 
 describe('kategori', () => {
+  test('nama kategori dikenali tanpa kata kunci', () => {
+    const own = [...categories, category({ id: 'c1', name: 'Kucing' })]
+    const draft = parseQuickEntry('pasir kucing 45rb', { accounts, categories: own, history: [], today: '2026-12-22' })
+    expect(draft.categoryId).toBe('c1')
+  })
   test('catatan yang sama sebelumnya mengalahkan kata kunci', () => {
     const history = [transaction({ note: 'Kopi', categoryId: 'transport' })]
     expect(read('kopi 25rb', history).categoryId).toBe('transport')

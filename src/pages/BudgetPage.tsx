@@ -14,7 +14,8 @@ import { useStore } from '../store'
 
 export function BudgetPage() {
   const { categories, transactions, today, payday } = useStore()
-  const [editing, setEditing] = useState<Category | null>(null)
+  const [editing, setEditing] = useState<{ category?: Category } | null>(null)
+  const edit = (category: Category) => setEditing({ category })
   const { spending, bills, uncategorized } = categoryUsage(categories, transactions, today, payday)
   const { start, end } = payPeriod(today, payday)
   const { budget, remaining } = periodSpending(categories, transactions, today, payday)
@@ -43,7 +44,7 @@ export function BudgetPage() {
       <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
       <Group title="Belanja harian">
         {spending.map((usage) => (
-          <UsageRow key={usage.category.id} usage={usage} onSelect={setEditing}>
+          <UsageRow key={usage.category.id} usage={usage} onSelect={edit}>
             <SpendingStatus {...usage} />
           </UsageRow>
         ))}
@@ -53,11 +54,16 @@ export function BudgetPage() {
             <span className="text-ink-secondary tabular-nums">{formatRupiah(uncategorized)}</span>
           </li>
         )}
+        <li>
+          <button type="button" onClick={() => setEditing({})} className={`${rowClass} font-semibold text-accent`}>
+            Tambah kategori
+          </button>
+        </li>
       </Group>
 
       <Group title="Tagihan tetap">
         {bills.map((usage) => (
-          <UsageRow key={usage.category.id} usage={usage} onSelect={setEditing}>
+          <UsageRow key={usage.category.id} usage={usage} onSelect={edit}>
             <BillStatus {...usage} />
           </UsageRow>
         ))}
@@ -69,8 +75,8 @@ export function BudgetPage() {
       </Group>
       </div>
 
-      <Sheet title={editing?.name ?? ''} open={editing !== null} onClose={close}>
-        {editing && <CategoryForm category={editing} onDone={close} />}
+      <Sheet title={editing?.category ? 'Ubah kategori' : 'Tambah kategori'} open={editing !== null} onClose={close}>
+        {editing && <CategoryForm category={editing.category} onDone={close} />}
       </Sheet>
     </Page>
   )

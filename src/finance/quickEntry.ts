@@ -164,8 +164,8 @@ function guessCategory(
     const category = categories.find(({ id }) => id === transaction.categoryId)
     if (category) return category
   }
-  return categories.find(({ keywords }) =>
-    keywords.some((keyword) => note.search(wholeWord(escapeRegExp(keyword))) !== -1),
+  return categories.find(({ name, keywords }) =>
+    [name, ...keywords].some((keyword) => note.search(wholeWord(escapeRegExp(keyword))) !== -1),
   )
 }
 

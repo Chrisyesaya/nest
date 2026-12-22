@@ -3,6 +3,8 @@ import type { ComponentProps } from 'react'
 const variants = {
   primary: 'bg-accent font-semibold text-surface hover:opacity-90 active:opacity-80',
   danger: 'bg-surface font-semibold text-danger hover:bg-surface/60 active:bg-separator',
+  /** Pilihan kedua di sebelah tombol utama. */
+  quiet: 'bg-surface font-semibold text-accent hover:bg-surface/60 active:bg-separator',
   /** Di atas panel warna. */
   onPanel: 'bg-surface font-semibold text-panel hover:opacity-90 active:opacity-80',
 }
