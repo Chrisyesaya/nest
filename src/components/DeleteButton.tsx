@@ -27,9 +27,9 @@ export function DeleteButton({
         {consequence}
       </p>
       <Button variant="danger" isBusy={isBusy} onClick={onDelete}>
-        Ya, hapus
+        {isBusy ? 'Menghapus…' : 'Ya, hapus'}
       </Button>
-      <Button variant="quiet" onClick={() => setIsAsking(false)}>
+      <Button variant="quiet" isBusy={isBusy} onClick={() => setIsAsking(false)}>
         Batal
       </Button>
     </div>
