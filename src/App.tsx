@@ -2,7 +2,7 @@ import { MotionConfig } from 'motion/react'
 import { Navigate, Route, Routes } from 'react-router'
 import { Layout } from './components/Layout'
 import { ToastProvider } from './components/Toast'
-import { DemoStore } from './store'
+import { DemoStore } from './store/DemoStore'
 import { tabs } from './tabs'
 
 export function App() {

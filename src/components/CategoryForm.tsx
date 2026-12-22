@@ -3,25 +3,28 @@ import type { Category } from '../finance/types'
 import { useStore } from '../store'
 import { Button } from './Button'
 import { AmountField } from './fields'
+import { SaveError } from './SaveError'
 import { useToast } from './Toast'
+import { useSaving } from './useSaving'
 
 /** Batas bulanan dan penanda tagihan tetap untuk satu kategori. */
 export function CategoryForm({ category, onDone }: { category: Category; onDone: () => void }) {
-  const { updateCategory } = useStore()
+  const { saveCategory } = useStore()
   const showToast = useToast()
+  const { isSaving, error, run } = useSaving()
   const [limit, setLimit] = useState(category.monthlyLimit)
   const [isUnreadable, setIsUnreadable] = useState(false)
   const [isFixed, setIsFixed] = useState(category.isFixed)
   const [showError, setShowError] = useState(false)
 
-  function save(event: FormEvent) {
+  async function save(event: FormEvent) {
     event.preventDefault()
     if (isUnreadable) {
       setShowError(true)
       return
     }
-    updateCategory({ ...category, monthlyLimit: limit, isFixed })
-    showToast({ message: `${category.name} diubah`, onUndo: () => updateCategory(category) })
+    if (!(await run(() => saveCategory({ ...category, monthlyLimit: limit, isFixed })))) return
+    showToast({ message: `${category.name} diubah`, onUndo: () => saveCategory(category) })
     onDone()
   }
 
@@ -52,7 +55,10 @@ export function CategoryForm({ category, onDone }: { category: Category; onDone:
         Batas baru berlaku sejak gajian terakhir. Tagihan tetap seperti kos tidak memotong jatah
         harian, kecuali kelebihannya.
       </p>
-      <Button type="submit">Simpan</Button>
+      <SaveError message={error} />
+      <Button type="submit" isBusy={isSaving}>
+        {isSaving ? 'Menyimpan…' : 'Simpan'}
+      </Button>
     </form>
   )
 }

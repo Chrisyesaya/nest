@@ -1,61 +1,27 @@
-import { createContext, type ReactNode, useContext, useEffect, useState } from 'react'
-import { createDemoData, type NestData } from './demo/demoData'
-import { toLocalDate } from './finance/date'
-import * as list from './finance/transactions'
-import type { Category, LocalDate, Transaction } from './finance/types'
-
-type Store = NestData & {
-  today: LocalDate
-  addTransaction: (transaction: Transaction) => void
-  updateTransaction: (transaction: Transaction) => void
-  deleteTransaction: (id: string) => void
-  updateCategory: (category: Category) => void
-}
-
-const StoreContext = createContext<Store | null>(null)
-
-export function useStore(): Store {
-  const store = useContext(StoreContext)
-  if (!store) throw new Error('useStore harus dipakai di dalam DemoStore')
-  return store
-}
+import { type ReactNode, useState } from 'react'
+import { createDemoData } from '../demo/demoData'
+import { changes } from '../finance/changes'
+import { type Actions, StoreContext, useToday } from '.'
 
 /** Mode demo: data hanya ada di memori halaman ini dan tidak dikirim ke mana pun. */
 export function DemoStore({ children }: { children: ReactNode }) {
   const today = useToday()
   const [data, setData] = useState(() => createDemoData(today))
 
-  const changeTransactions = (change: (transactions: Transaction[]) => Transaction[]) =>
-    setData((current) => ({ ...current, transactions: change(current.transactions) }))
-
-  const store: Store = {
-    ...data,
-    today,
-    addTransaction: (added) => changeTransactions((all) => list.addTransaction(all, added)),
-    updateTransaction: (updated) =>
-      changeTransactions((all) => all.map((item) => (item.id === updated.id ? updated : item))),
-    deleteTransaction: (id) => changeTransactions((all) => all.filter((item) => item.id !== id)),
-    updateCategory: (updated) =>
-      setData((current) => ({
-        ...current,
-        categories: current.categories.map((item) => (item.id === updated.id ? updated : item)),
-      })),
+  const actions: Actions = {
+    saveTransaction: async (transaction) => setData((current) => changes.saveTransaction(current, transaction)),
+    deleteTransaction: async (id) => setData((current) => changes.deleteTransaction(current, id)),
+    saveCategory: async (category) => setData((current) => changes.saveCategory(current, category)),
+    deleteCategory: async (id) => setData((current) => changes.deleteCategory(current, id)),
+    saveAccount: async (account) => setData((current) => changes.saveAccount(current, account)),
+    // Dihitung di luar setData, supaya akun yang masih dipakai gagal di sini dan bukan saat menggambar.
+    deleteAccount: async (id) => setData(changes.deleteAccount(data, id)),
+    savePayday: async (payday) => setData((current) => changes.savePayday(current, payday)),
   }
 
-  return <StoreContext value={store}>{children}</StoreContext>
-}
-
-/** Ikut berganti kalau aplikasi dibiarkan terbuka sampai lewat tengah malam. */
-function useToday(): LocalDate {
-  const [today, setToday] = useState(() => toLocalDate(new Date()))
-  useEffect(() => {
-    const refresh = () => setToday(toLocalDate(new Date()))
-    const timer = setInterval(refresh, 30_000)
-    document.addEventListener('visibilitychange', refresh)
-    return () => {
-      clearInterval(timer)
-      document.removeEventListener('visibilitychange', refresh)
-    }
-  }, [])
-  return today
+  return (
+    <StoreContext value={{ ...data, ...actions, today, deleteEverything: async () => setData(createDemoData(today)) }}>
+      {children}
+    </StoreContext>
+  )
 }

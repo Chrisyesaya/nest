@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react'
 
-type ToastContent = { message: string; onUndo: () => void }
+type ToastContent = { message: string; onUndo?: () => Promise<void> }
 
 const ToastContext = createContext<(toast: ToastContent) => void>(() => {})
 
@@ -9,7 +9,7 @@ export const useToast = () => useContext(ToastContext)
 
 const VISIBLE_MS = 6_000
 
-/** Kabar singkat setelah tindakan berhasil, dengan pilihan mengurungkan. */
+/** Kabar singkat setelah tindakan berhasil, dengan pilihan mengurungkan kalau bisa. */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<ToastContent | null>(null)
 
@@ -18,6 +18,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     const timer = setTimeout(() => setToast(null), VISIBLE_MS)
     return () => clearTimeout(timer)
   }, [toast])
+
+  async function undo(action: () => Promise<void>) {
+    setToast(null)
+    try {
+      await action()
+    } catch {
+      setToast({ message: 'Belum bisa diurungkan. Cek internetmu, lalu coba lagi.', onUndo: action })
+    }
+  }
 
   return (
     <ToastContext value={setToast}>
@@ -34,19 +43,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="flex min-h-14 items-center justify-between gap-2 rounded-group bg-ink pl-4 text-caption text-surface"
+              className="flex min-h-14 items-center justify-between gap-2 rounded-group bg-ink px-4 text-caption text-surface has-[button]:pr-0"
             >
               <span className="min-w-0 py-2 break-words">{toast.message}</span>
-              <button
-                type="button"
-                onClick={() => {
-                  toast.onUndo()
-                  setToast(null)
-                }}
-                className="min-h-touch rounded-group px-4 font-semibold -outline-offset-4 outline-surface hover:opacity-80"
-              >
-                Urungkan
-              </button>
+              {toast.onUndo && (
+                <button
+                  type="button"
+                  onClick={() => undo(toast.onUndo!)}
+                  className="min-h-touch rounded-group px-4 font-semibold -outline-offset-4 outline-surface hover:opacity-80"
+                >
+                  Urungkan
+                </button>
+              )}
             </motion.div>
           )}
         </AnimatePresence>

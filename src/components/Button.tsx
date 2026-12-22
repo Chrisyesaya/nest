@@ -7,12 +7,20 @@ const variants = {
 
 export function Button({
   variant = 'primary',
+  isBusy = false,
+  onClick,
   ...props
-}: Omit<ComponentProps<'button'>, 'className'> & { variant?: keyof typeof variants }) {
+}: Omit<ComponentProps<'button'>, 'className'> & {
+  variant?: keyof typeof variants
+  /** Tetap bisa difokus supaya pembaca layar tidak kehilangan tempat, tapi tidak bisa ditekan. */
+  isBusy?: boolean
+}) {
   return (
     <button
       type="button"
-      className={`min-h-13 w-full rounded-group px-4 py-2.5 ${variants[variant]}`}
+      aria-disabled={isBusy}
+      onClick={(event) => (isBusy ? event.preventDefault() : onClick?.(event))}
+      className={`min-h-13 w-full rounded-group px-4 py-2.5 aria-disabled:cursor-wait aria-disabled:opacity-60 ${variants[variant]}`}
       {...props}
     />
   )

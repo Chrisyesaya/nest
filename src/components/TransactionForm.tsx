@@ -8,6 +8,8 @@ import { useStore } from '../store'
 import { Button } from './Button'
 import { AmountField, SelectField, TextField } from './fields'
 import { useToast } from './Toast'
+import { SaveError } from './SaveError'
+import { useSaving } from './useSaving'
 
 const TYPES = [
   ['expense', 'Pengeluaran'],
@@ -26,6 +28,7 @@ export function TransactionForm({
   const store = useStore()
   const { accounts, categories, transactions, today } = store
   const showToast = useToast()
+  const { isSaving, error, run } = useSaving()
 
   // Dibuat sekali saat formulir dibuka, jadi menekan Simpan dua kali tetap satu transaksi.
   const [id] = useState(() => transaction?.id ?? crypto.randomUUID())
@@ -49,7 +52,7 @@ export function TransactionForm({
     if (attempts > 0) formRef.current?.querySelector<HTMLElement>('[aria-invalid=true]')?.focus()
   }, [attempts])
 
-  function save(event: FormEvent) {
+  async function save(event: FormEvent) {
     event.preventDefault()
     if (!result.ok) {
       setAttempts((count) => count + 1)
@@ -60,21 +63,20 @@ export function TransactionForm({
       id,
       createdAt: transaction?.createdAt ?? new Date().toISOString(),
     }
-    if (transaction) store.updateTransaction(saved)
-    else store.addTransaction(saved)
+    if (!(await run(() => store.saveTransaction(saved)))) return
     showToast({
       message: `${transactionTitle(saved)} ${formatRupiah(saved.amount)} ${transaction ? 'diubah' : 'dicatat'}`,
       onUndo: () =>
-        transaction ? store.updateTransaction(transaction) : store.deleteTransaction(saved.id),
+        transaction ? store.saveTransaction(transaction) : store.deleteTransaction(saved.id),
     })
     onDone()
   }
 
-  function remove(removed: Transaction) {
-    store.deleteTransaction(removed.id)
+  async function remove(removed: Transaction) {
+    if (!(await run(() => store.deleteTransaction(removed.id)))) return
     showToast({
       message: `${transactionTitle(removed)} ${formatRupiah(removed.amount)} dihapus`,
-      onUndo: () => store.addTransaction(removed),
+      onUndo: () => store.saveTransaction(removed),
     })
     onDone()
   }
@@ -185,9 +187,12 @@ export function TransactionForm({
         />
       </div>
 
-      <Button type="submit">Simpan</Button>
+      <SaveError message={error} />
+      <Button type="submit" isBusy={isSaving}>
+        {isSaving ? 'Menyimpan…' : 'Simpan'}
+      </Button>
       {transaction && (
-        <Button variant="danger" onClick={() => remove(transaction)}>
+        <Button variant="danger" isBusy={isSaving} onClick={() => remove(transaction)}>
           Hapus transaksi
         </Button>
       )}
