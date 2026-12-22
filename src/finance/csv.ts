@@ -16,12 +16,17 @@ export function toCsv(transactions: Transaction[], accounts: Account[], categori
       date,
       TYPE_NAMES[type],
       String(amount),
-      nameOf(categories, categoryId),
-      nameOf(accounts, accountId),
-      nameOf(accounts, toAccountId),
-      note,
+      asText(nameOf(categories, categoryId)),
+      asText(nameOf(accounts, accountId)),
+      asText(nameOf(accounts, toAccountId)),
+      asText(note),
     ])
   return [HEADER, ...rows].map((row) => `${row.map(escapeCell).join(',')}\r\n`).join('')
+}
+
+/** Tulisan yang diawali tanda ini dianggap rumus oleh Excel dan Google Sheets. */
+function asText(text: string): string {
+  return /^[=+\-@\t\r]/.test(text) ? `'${text}` : text
 }
 
 function escapeCell(text: string): string {

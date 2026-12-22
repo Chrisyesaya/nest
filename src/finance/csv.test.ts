@@ -29,3 +29,9 @@ test('koma, kutip, dan baris baru di catatan tidak menggeser kolom', () => {
   const csv = toCsv([transaction({ note: 'Nasi "padang", es teh\nmanis' })], accounts, categories)
   expect(csv).toContain(',"Nasi ""padang"", es teh\nmanis"\r\n')
 })
+
+test('catatan yang mirip rumus tidak dijalankan oleh spreadsheet', () => {
+  const csv = toCsv([transaction({ note: '=1+1', amount: 5_000 }), transaction({ note: '@budi, patungan' })], accounts, categories)
+  expect(csv).toContain(",5000,,BCA,,'=1+1\r\n")
+  expect(csv).toContain(`,"'@budi, patungan"\r\n`)
+})
