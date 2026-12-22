@@ -1,11 +1,12 @@
 import { type ComponentProps, type ReactNode, useId, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { formatRupiah, parseAmount } from '../finance/rupiah'
+import { type AmountInput, formatRupiah, parseAmount } from '../finance/rupiah'
 
 const controlClass =
   'min-h-12 min-w-0 flex-1 appearance-none bg-transparent text-right font-medium outline-none placeholder:font-normal placeholder:text-ink-secondary'
 
-type FieldProps = { label: string; error?: string }
+/** label berupa teks, atau isian lain di sebelah kiri yang punya namanya sendiri. */
+type FieldProps = { label: ReactNode; error?: string }
 type ControlProps = { id: string; 'aria-invalid': boolean; 'aria-describedby'?: string }
 
 /** Satu baris formulir: nama di kiri, isian di kanan, pesan salah di bawahnya. */
@@ -19,9 +20,13 @@ function Field({
   return (
     <div className="px-4 -outline-offset-2 outline-accent has-focus-visible:rounded-group has-focus-visible:outline-2">
       <div className="flex items-center gap-4">
-        <label htmlFor={id} className="shrink-0 text-ink-secondary">
-          {label}
-        </label>
+        {typeof label === 'string' ? (
+          <label htmlFor={id} className="shrink-0 text-ink-secondary">
+            {label}
+          </label>
+        ) : (
+          label
+        )}
         {children({ id, 'aria-invalid': Boolean(error), 'aria-describedby': error && errorId })}
       </div>
       {error && (
@@ -72,11 +77,14 @@ export function Chevron() {
 export function AmountField({
   amount,
   onAmountChange,
+  parse = parseAmount,
   ...props
 }: FieldProps & {
-  amount: number | null
-  onAmountChange: (amount: number | null, text: string) => void
+  amount: AmountInput
+  onAmountChange: (amount: AmountInput) => void
+  parse?: (text: string) => number | null
   placeholder?: string
+  'aria-label'?: string
 }) {
   const [typed, setTyped] = useState<string | null>(null)
   const isJustFocused = useRef(false)
@@ -85,10 +93,10 @@ export function AmountField({
       {...props}
       inputMode="decimal"
       autoComplete="off"
-      value={typed ?? (amount === null ? '' : formatRupiah(amount))}
+      value={typed ?? (amount == null ? '' : formatRupiah(amount))}
       // Seluruh nominal dipilih, supaya yang diketik menggantikan angka lama dan tidak menyambungnya.
       onFocus={({ currentTarget: input }) => {
-        flushSync(() => setTyped((text) => text ?? (amount === null ? '' : String(amount))))
+        flushSync(() => setTyped((text) => text ?? (amount == null ? '' : String(amount))))
         input.select()
         isJustFocused.current = true
       }}
@@ -98,13 +106,14 @@ export function AmountField({
         isJustFocused.current = false
       }}
       onChange={(event) => {
+        const text = event.target.value
         isJustFocused.current = false
-        setTyped(event.target.value)
-        onAmountChange(parseAmount(event.target.value), event.target.value)
+        setTyped(text)
+        onAmountChange(text.trim() === '' ? null : (parse(text) ?? undefined))
       }}
       onBlur={() => {
         // Teks yang tidak terbaca dibiarkan supaya bisa diperbaiki, bukan hilang.
-        if (!typed?.trim() || parseAmount(typed) !== null) setTyped(null)
+        if (!typed?.trim() || parse(typed) !== null) setTyped(null)
       }}
     />
   )

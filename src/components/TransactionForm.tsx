@@ -11,6 +11,9 @@ import { useToast } from './Toast'
 import { SaveError } from './SaveError'
 import { useSaving } from './useSaving'
 
+/** Sama dengan batas di database. */
+const NOTE_LENGTH = 200
+
 const TYPES = [
   ['expense', 'Pengeluaran'],
   ['income', 'Pemasukan'],
@@ -106,6 +109,7 @@ export function TransactionForm({
           autoComplete="off"
           autoCapitalize="none"
           enterKeyHint="done"
+          maxLength={NOTE_LENGTH}
           className="min-h-16 w-full rounded-group border-2 border-accent bg-surface px-4 text-lead font-semibold outline-none placeholder:font-normal placeholder:text-ink-secondary"
         />
       )}
@@ -133,7 +137,7 @@ export function TransactionForm({
         <AmountField
           label="Nominal"
           amount={draft.amount}
-          onAmountChange={(amount) => correct({ amount })}
+          onAmountChange={(amount) => correct({ amount: amount ?? null })}
           error={errors.amount}
           placeholder="Rp0"
         />
@@ -184,6 +188,7 @@ export function TransactionForm({
           onChange={(event) => correct({ note: event.target.value })}
           autoComplete="off"
           placeholder="Opsional"
+          maxLength={NOTE_LENGTH}
         />
       </div>
 

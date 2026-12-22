@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from 'react'
+import type { AmountInput } from '../finance/rupiah'
 import type { Category } from '../finance/types'
 import { useStore } from '../store'
 import { Button } from './Button'
@@ -12,14 +13,13 @@ export function CategoryForm({ category, onDone }: { category: Category; onDone:
   const { saveCategory } = useStore()
   const showToast = useToast()
   const { isSaving, error, run } = useSaving()
-  const [limit, setLimit] = useState(category.monthlyLimit)
-  const [isUnreadable, setIsUnreadable] = useState(false)
+  const [limit, setLimit] = useState<AmountInput>(category.monthlyLimit)
   const [isFixed, setIsFixed] = useState(category.isFixed)
   const [showError, setShowError] = useState(false)
 
   async function save(event: FormEvent) {
     event.preventDefault()
-    if (isUnreadable) {
+    if (limit === undefined) {
       setShowError(true)
       return
     }
@@ -34,11 +34,8 @@ export function CategoryForm({ category, onDone }: { category: Category; onDone:
         <AmountField
           label="Batas per bulan"
           amount={limit}
-          onAmountChange={(amount, text) => {
-            setLimit(amount)
-            setIsUnreadable(amount === null && text.trim() !== '')
-          }}
-          error={showError && isUnreadable ? 'Isi nominal, atau kosongkan kalau tanpa batas.' : undefined}
+          onAmountChange={setLimit}
+          error={showError && limit === undefined ? 'Isi nominal, atau kosongkan kalau tanpa batas.' : undefined}
           placeholder="Tanpa batas"
         />
         <label className="flex min-h-touch cursor-pointer items-center justify-between gap-4 px-4">
