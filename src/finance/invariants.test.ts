@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest'
 import { dailyAllowance } from './allowance'
 import { accountBalance, totalBalance } from './balance'
+import { saveById } from './changes'
 import { addDays, countDays, payPeriod } from './date'
 import { accounts, category, transaction } from './fixtures'
-import { addTransaction } from './transactions'
 import type { Category, Transaction } from './types'
 
 // Aturan yang harus benar untuk data apa pun, dicoba pada 500 set data acak.
@@ -74,7 +74,7 @@ test('total saldo = saldo awal + pemasukan - pengeluaran, transfer tidak berpeng
 test('mengubah lalu mengembalikan, atau menghapus, sama dengan tidak pernah terjadi', () => {
   forRandomData(({ categories, transactions, today, payday, random }) => {
     const extra = randomTransaction(random)
-    const added = addTransaction(transactions, extra)
+    const added = saveById(transactions, extra)
     const edited = added.map((item) => (item.id === extra.id ? { ...item, amount: 1 } : item))
     const restored = edited.map((item) => (item.id === extra.id ? extra : item))
     const deleted = edited.filter((item) => item.id !== extra.id)
@@ -89,7 +89,7 @@ test('mengubah lalu mengembalikan, atau menghapus, sama dengan tidak pernah terj
 
 test('urutan data dan kiriman ganda tidak mengubah hasil', () => {
   forRandomData(({ categories, transactions, today, payday }) => {
-    const resent = [...transactions, ...transactions].reduce(addTransaction, [] as Transaction[])
+    const resent = [...transactions, ...transactions].reduce(saveById, [] as Transaction[])
     const reversed = resent.toReversed()
     expect(dailyAllowance(categories, reversed, today, payday)).toEqual(
       dailyAllowance(categories, transactions, today, payday),

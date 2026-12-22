@@ -33,3 +33,12 @@ export type Transaction = {
   categoryId: string | null
   createdAt: string
 }
+
+/** Semua data satu pengguna. */
+export type NestData = {
+  accounts: Account[]
+  categories: Category[]
+  transactions: Transaction[]
+  /** Tanggal gajian, 1 sampai 31. Jatah dihitung dari gajian ke gajian. */
+  payday: number
+}

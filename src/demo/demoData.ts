@@ -1,13 +1,5 @@
 import { addDays } from '../finance/date'
-import type { Account, Category, LocalDate, Transaction } from '../finance/types'
-
-export type NestData = {
-  accounts: Account[]
-  categories: Category[]
-  transactions: Transaction[]
-  /** Tanggal gajian, 1 sampai 31. Jatah dihitung dari gajian ke gajian. */
-  payday: number
-}
+import type { Account, Category, LocalDate, NestData, Transaction } from '../finance/types'
 
 const PAYDAY = 25
 

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { accountBalance, totalBalance } from './balance'
 import { accounts, transaction } from './fixtures'
-import { addTransaction } from './transactions'
+import { saveById } from './changes'
 
 const [bca, gopay] = accounts as [(typeof accounts)[0], (typeof accounts)[0]]
 const today = '2026-12-10'
@@ -39,13 +39,13 @@ test('transaksi dari bulan dan tahun lalu tetap masuk saldo', () => {
 
 test('transaksi yang terkirim dua kali hanya dihitung sekali', () => {
   const coffee = transaction({ amount: 25_000 })
-  const once = addTransaction([], coffee)
-  const twice = addTransaction(once, { ...coffee })
+  const once = saveById([], coffee)
+  const twice = saveById(once, { ...coffee })
   expect(twice).toHaveLength(1)
   expect(accountBalance(bca, twice, today)).toBe(4_975_000)
 })
 
 test('dua transaksi yang isinya sama tapi id-nya beda dihitung dua-duanya', () => {
-  const both = addTransaction([transaction({ amount: 25_000 })], transaction({ amount: 25_000 }))
+  const both = saveById([transaction({ amount: 25_000 })], transaction({ amount: 25_000 }))
   expect(accountBalance(bca, both, today)).toBe(4_950_000)
 })
