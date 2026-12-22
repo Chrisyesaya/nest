@@ -40,7 +40,9 @@ Sebelum menambahkan fitur, library, abstraksi, atau komponen baru, evaluasi dulu
 
 ## Tampilan
 
-Rasanya seperti aplikasi bawaan iPhone: judul besar, daftar yang rapi, banyak ruang kosong, dan satu warna aksen.
+Rasanya seperti aplikasi bawaan iPhone: daftar yang rapi, banyak ruang kosong, dan satu keluarga warna. Ciri khas Nest adalah panel warna di atas tiap layar, berisi satu hal terpenting di layar itu.
+
+Diubah 22 Desember 2026 setelah tampilan pertama terasa biasa saja dan hurufnya kurang terbaca di laptop Windows.
 
 *Diagram: Tiga layar utama, satu hal penting di tiap layar (Hari ini, Catat, dan Anggaran · angka contoh)*
 
@@ -73,13 +75,14 @@ Gambar ini menunjukkan susunan, bukan warna akhir. Tombol tambah membuka sheet d
 
 | Unsur | Aturan |
 | --- | --- |
-| Huruf | `-apple-system` lebih dulu, sehingga iPhone dan Mac memakai San Francisco. Perangkat lain memakai Geist |
-| Ukuran | Judul halaman 34 px tebal, isi 17 px, keterangan 13 px. Jatah harian paling besar, 56 px |
-| Warna dasar | Latar `#F2F2F7`, permukaan `#FFFFFF`, teks `#1C1C1E`, teks kedua `#636366` |
+| Huruf | Hanken Grotesk di semua perangkat, supaya hasil yang diperiksa di laptop sama dengan di HP |
+| Ukuran | Judul 24 px, isi 17 px, keterangan 15 px, nama tab 13 px. Jatah harian 64 px, angka utama layar lain 44 px |
+| Warna dasar | Latar `#EEF2F0`, permukaan `#FFFFFF`, teks `#12211F`, teks kedua `#4B5C59` |
+| Panel atas | `#0C4A46` dengan teks putih. Berubah menjadi `#8F231D` di Hari ini dan Anggaran kalau jatah atau anggarannya lewat |
 | Warna aksen | Hijau kebiruan `#0B7A75`, hanya untuk tombol dan grafik |
-| Merah | `#C9342B`, hanya untuk yang lewat batas dan tombol hapus |
-| Bentuk | Daftar dalam grup bersudut 12 px dengan garis pemisah tipis, tanpa bayangan |
-| Navigasi | Tab bar bawah di HP, sidebar di laptop |
+| Merah | `#B92D25` dan panel merah, hanya untuk yang lewat batas dan tombol hapus |
+| Bentuk | Daftar dalam grup bersudut 16 px dengan garis pemisah tipis, tanpa bayangan |
+| Navigasi | Tab bar bawah di HP dengan ikon garis satu warna dan tombol Catat di tengah, sidebar di laptop |
 | Gerak | Hanya saat ada tindakan: sheet naik, angka jatah berubah. Ikuti pengaturan reduce motion |
 | Sentuhan | Area tekan minimal 44 px |
 
@@ -91,10 +94,10 @@ Ada empat tab: Hari ini, Transaksi, Anggaran, dan Laporan. Pengaturan dibuka dar
 
 | Fitur | Isi | Selesai kalau |
 | --- | --- | --- |
-| Masuk | Login dengan Google | Sesi tetap ada setelah browser ditutup |
+| Masuk | Login dengan Google, hanya untuk akun pemilik. Orang lain memakai mode demo | Sesi tetap ada setelah browser ditutup |
 | Mode demo | Data contoh, tanpa login | Bisa dibuka dari halaman login dan tidak menyimpan apa pun ke database |
-| Mulai pertama kali | Isi akun, saldo, dan batas belanja | Pengguna baru langsung melihat jatah harian setelah selesai |
-| Hari ini | Jatah tersisa, grafik harian bulan ini, transaksi terakhir, total saldo | Angkanya berubah langsung setelah transaksi disimpan |
+| Mulai pertama kali | Satu formulir: akun, saldo, tanggal gajian, dan batas belanja | Pengguna baru langsung melihat jatah harian setelah selesai |
+| Hari ini | Jatah tersisa, grafik harian sejak gajian, transaksi terakhir, total saldo | Angkanya berubah langsung setelah transaksi disimpan |
 | Catat cepat | Ketik “kopi 25rb gopay”, lalu simpan | Nominal, kategori, akun, dan tanggal terbaca, dan bisa dikoreksi sebelum disimpan |
 | Transaksi | Daftar per tanggal, cari, filter, ubah, hapus | Hapus bisa diurungkan |
 | Transfer | Pindah uang antar akun | Total saldo tidak berubah dan tidak dihitung sebagai pengeluaran |
@@ -108,21 +111,24 @@ Ada empat tab: Hari ini, Transaksi, Anggaran, dan Laporan. Pengaturan dibuka dar
 
 ### Jatah harian
 
-Jatah hari ini adalah sisa anggaran belanja dibagi sisa hari dalam bulan ini, termasuk hari ini. Hasilnya dikurangi pengeluaran hari ini.
+Jatah hari ini adalah sisa anggaran belanja dibagi sisa hari sampai sebelum gajian berikutnya, termasuk hari ini. Hasilnya dikurangi pengeluaran hari ini.
 
-Contoh: anggaran belanja Rp3.100.000 di bulan 31 hari memberi jatah Rp100.000 per hari. Kalau tanggal 1 terpakai Rp400.000, jatah tanggal 2 menjadi Rp2.700.000 dibagi 30, yaitu Rp90.000.
+**Periode gajian** mulai di tanggal gajian dan berakhir sehari sebelum gajian berikutnya. Gajian tanggal 25 berarti periode 25 November sampai 24 Desember. Kalau bulannya lebih pendek dari tanggal gajian, dipakai hari terakhir bulan itu.
+
+Contoh dengan gajian tanggal 1: anggaran belanja Rp3.100.000 di bulan 31 hari memberi jatah Rp100.000 per hari. Kalau tanggal 1 terpakai Rp400.000, jatah tanggal 2 menjadi Rp2.700.000 dibagi 30, yaitu Rp90.000.
 
 - **Tagihan tetap** seperti kos dan internet dipisahkan dan tidak masuk jatah harian. Kalau tagihannya melebihi batas, hanya kelebihannya yang memotong jatah.
 - **Pengeluaran tanpa kategori** atau tanpa batas tetap memotong jatah.
 - **Transaksi bertanggal besok atau setelahnya** belum dihitung.
-- **Kalau anggaran sebulan sudah habis,** tampilkan jumlah kelebihannya, bukan angka nol.
+- **Kalau anggaran sampai gajian sudah habis,** tampilkan jumlah kelebihannya, bukan angka nol.
 - **Kalau belum ada anggaran,** tampilkan ajakan mengisi batas, bukan Rp0.
 
 **Hal yang harus selalu sama hasilnya:**
 
 - **Pembulatan:** jatah harian dibulatkan ke bawah ke rupiah penuh. Sisanya tidak hilang, karena jatah dihitung ulang dari sisa anggaran setiap hari.
-- **Batas diubah di tengah bulan:** batas baru berlaku untuk seluruh bulan berjalan, lalu sisa jatah dihitung ulang. Laporan bulan lama tidak menampilkan batas, jadi tidak ikut berubah.
+- **Batas diubah di tengah periode:** batas baru berlaku sejak gajian terakhir, lalu sisa jatah dihitung ulang. Laporan bulan lama tidak menampilkan batas, jadi tidak ikut berubah.
 - **Saldo akun:** saldo awal ditambah semua transaksi sampai hari ini. Transaksi bertanggal besok atau setelahnya baru masuk pada tanggalnya.
+- **Laporan tetap per bulan kalender,** jadi angkanya bisa berbeda dari Anggaran yang per periode gajian.
 - **Pergantian hari:** mengikuti tanggal di perangkat pengguna, bukan UTC.
 
 ### Catat cepat
@@ -166,10 +172,11 @@ Versi di atas adalah rilis terbaru di npm per 22 Desember 2026. Kalau ada paket 
 
 ## Database dan keamanan
 
-Tiga tabel cukup untuk versi pertama. Semua tabel punya `id` (uuid), `user_id`, `created_at`, dan `updated_at`.
+Empat tabel cukup untuk versi pertama. Semua tabel punya `user_id`, `created_at`, dan `updated_at`. Semua kecuali `settings` juga punya `id` (uuid).
 
 | Tabel | Kolom | Catatan |
 | --- | --- | --- |
+| `settings` | `payday` | Satu baris per pengguna. Tanggal gajian, 1 sampai 31 |
 | `accounts` | `name`, `opening_balance` | Saldo sekarang dihitung dari saldo awal dan transaksi, tidak disimpan |
 | `categories` | `name`, `type`, `monthly_limit`, `is_fixed`, `keywords` | `type`: expense atau income. `monthly_limit` boleh kosong |
 | `transactions` | `type`, `amount`, `date`, `note`, `account_id`, `to_account_id`, `category_id` | `type`: expense, income, atau transfer. `to_account_id` hanya untuk transfer |
