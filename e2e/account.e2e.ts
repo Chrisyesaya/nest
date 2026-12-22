@@ -15,7 +15,9 @@ const panel = (page: Page) => page.locator('[data-panel]')
 
 /** Kembali ke aplikasi setelah meninggalkannya beberapa saat. */
 async function comeBack(page: Page, afterSeconds = 60) {
-  await page.clock.fastForward(afterSeconds * 1_000)
+  // Hanya tanggalnya yang dimajukan. Kalau semua jam dilompatkan, animasinya ikut tertahan selama itu.
+  const now = await page.evaluate(() => Date.now())
+  await page.clock.setSystemTime(now + afterSeconds * 1_000)
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })))
 }
 
@@ -43,6 +45,21 @@ test.describe('sebelum masuk', () => {
     await expect(page).toHaveURL('/')
     await page.getByRole('link', { name: 'Coba demonya dulu' }).click()
     await expect(page.getByText('Mode demo.')).toBeVisible()
+  })
+
+  test('login yang gagal di langkah terakhir diberi tahu', async ({ page }) => {
+    await page.goto('/?code=kode-yang-gagal-ditukar')
+    await expect(page.getByRole('alert')).toContainText('Belum berhasil masuk')
+    await expect(page).toHaveURL('/')
+  })
+
+  test('kembali dari halaman Google membuka lagi tombolnya', async ({ page }) => {
+    await page.route(`${SERVER_URL}/auth/v1/authorize**`, (route) => route.fulfill({ status: 204 }))
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Masuk dengan Google' }).click()
+    await expect(page.getByRole('button', { name: 'Membuka Google…' })).toBeVisible()
+    await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })))
+    await expect(page.getByRole('button', { name: 'Masuk dengan Google' })).toBeVisible()
   })
 
   test('demo tidak pernah menghubungi server, walaupun sedang ada sesi', async ({ page }) => {
@@ -140,6 +157,31 @@ test.describe('sesudah masuk', () => {
     await page.getByRole('status').getByRole('button', { name: 'Coba lagi' }).last().click()
     await expect(page.getByRole('status').filter({ hasText: 'Kopi Rp25.000 dicatat' })).toBeVisible()
     expect(server.transactions).toHaveLength(1)
+  })
+
+  test('kabar gagal menyimpan tidak tergeser oleh kabar berhasil sesudahnya', async ({ page }) => {
+    await page.goto('/')
+    await expect(panel(page)).toContainText('Rp1.000.000')
+    server.delayMs = 1_000
+    server.trouble = 'offline'
+    await openForm(page, 'kopi 25rb')
+    await page.getByRole('button', { name: 'Simpan' }).click()
+    await page.getByRole('button', { name: 'Tutup' }).click()
+    const problem = page.getByRole('status').filter({ hasText: 'Belum tersimpan' })
+    await expect(problem).toBeVisible()
+
+    Object.assign(server, { trouble: null, delayMs: 0 })
+    await openForm(page, 'bakso 20rb')
+    await page.getByRole('button', { name: 'Simpan' }).click()
+    await expect(page.getByText('Bakso Rp20.000 dicatat')).toBeVisible()
+    // Kabar biasa hilang sendiri setelah enam detik, yang bermasalah tidak.
+    await expect(page.getByText('Bakso Rp20.000 dicatat')).toHaveCount(0, { timeout: 9_000 })
+    await expect(problem).toBeVisible()
+
+    await problem.getByRole('button', { name: 'Coba lagi' }).click()
+    await expect(page.getByText('Kopi Rp25.000 dicatat')).toBeVisible()
+    await expect(problem).toHaveCount(0)
+    expect(server.transactions).toHaveLength(2)
   })
 
   test('perubahan dari perangkat lain muncul saat aplikasi dibuka lagi', async ({ page }) => {
@@ -304,6 +346,30 @@ test.describe('pengaturan', () => {
     expect(server.accounts).toHaveLength(2)
   })
 
+  test('mengganti nama akun tidak menyentuh saldonya, walaupun datanya baru diperbarui', async ({ page }) => {
+    await openSettings(page)
+    server.transactions.push({
+      id: 'b0000000-0000-4000-8000-000000000001',
+      type: 'expense',
+      amount: 100_000,
+      date: '2026-12-22',
+      note: '',
+      account_id: server.accounts[0]!.id,
+      to_account_id: null,
+      category_id: null,
+      created_at: '2026-12-22T02:00:00+00:00',
+    })
+    server.delayMs = 1_000
+    await comeBack(page)
+    await page.getByRole('button', { name: /^BCA/ }).click()
+    await expect(page.getByLabel('Saldo sekarang')).toHaveValue('Rp5.000.000')
+    await expect(page.getByLabel('Saldo sekarang')).toHaveValue('Rp4.900.000')
+    await page.getByLabel('Nama').fill('BCA utama')
+    await page.getByRole('button', { name: 'Simpan' }).click()
+    await expect(page.getByRole('button', { name: /^BCA utama/ })).toContainText('Rp4.900.000')
+    expect(server.accounts.find(({ name }) => name === 'BCA utama')!.opening_balance).toBe(5_000_000)
+  })
+
   test('tanggal gajian yang diubah menghitung ulang jatah', async ({ page }) => {
     await openSettings(page)
     await page.getByLabel('Tiap tanggal').selectOption('1')
@@ -344,6 +410,32 @@ test.describe('pengaturan', () => {
     await expect(page).toHaveURL('/')
   })
 
+  test('muatan lama yang datang belakangan tidak mengembalikan data yang sudah dihapus', async ({ page }) => {
+    await openSettings(page)
+    await page.getByRole('button', { name: 'Hapus semua data' }).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByRole('button', { name: 'Hapus semua data' }).click()
+    server.delayMs = 2_000
+    await comeBack(page)
+    await expect.poll(() => server.requests.filter((request) => request === 'GET /rest/v1/transactions').length).toBe(2)
+    server.delayMs = 0
+    await dialog.getByRole('button', { name: 'Ya, hapus' }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mulai')
+    await page.waitForTimeout(2_500)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mulai')
+  })
+
+  test('Batal tidak bisa ditekan selama penghapusannya berjalan', async ({ page }) => {
+    await openSettings(page)
+    await page.getByRole('button', { name: 'Hapus semua data' }).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByRole('button', { name: 'Hapus semua data' }).click()
+    server.delayMs = 1_000
+    await dialog.getByRole('button', { name: 'Ya, hapus' }).click()
+    await expect(dialog.getByRole('button', { name: 'Menghapus…' })).toBeVisible()
+    await expect(dialog.getByRole('button', { name: 'Batal' })).toHaveAttribute('aria-disabled', 'true')
+  })
+
   test('keluar menghapus sesi dan datanya dari layar', async ({ page }) => {
     await openSettings(page)
     await page.getByRole('button', { name: 'Keluar' }).click()
@@ -353,6 +445,29 @@ test.describe('pengaturan', () => {
     await page.goBack()
     await expect(page.getByText('BCA')).toHaveCount(0)
   })
+})
+
+test('isian pertama yang sudah dibuat di perangkat lain tidak tampil seolah tersimpan', async ({ page }) => {
+  const saved = { payday: server.payday, accounts: server.accounts, categories: server.categories }
+  Object.assign(server, { payday: null, accounts: [], categories: [] })
+  await signIn(page)
+  await page.goto('/')
+  await page.getByLabel('Saldo Tunai').fill('300rb')
+  await page.getByLabel('Tiap tanggal').selectOption('1')
+
+  Object.assign(server, saved)
+  // Muat ulangnya sengaja digagalkan: isiannya harus tetap ada, bukan dianggap tersimpan.
+  const isLoading = (url: URL) => url.pathname.startsWith('/rest/v1/') && !url.pathname.includes('/rpc/')
+  await page.route(isLoading, (route) => route.abort())
+  await page.getByRole('button', { name: 'Mulai pakai Nest' }).click()
+  await expect(page.getByRole('alert')).toContainText('Belum tersimpan')
+
+  await page.unroute(isLoading)
+  await page.getByRole('button', { name: 'Mulai pakai Nest' }).click()
+  await expect(panel(page)).toContainText('Masih aman dipakai')
+  await page.getByRole('link', { name: 'Pengaturan' }).click()
+  await expect(page.getByRole('button', { name: /^BCA/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Tunai/ })).toHaveCount(0)
 })
 
 test('bagian aplikasi yang gagal dimuat memberi jalan keluar, bukan halaman kosong', async ({ page }) => {

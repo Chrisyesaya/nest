@@ -49,12 +49,14 @@ export class FakeServer {
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: HEADERS })
     this.requests.push(`${request.method()} ${url.pathname}`)
 
-    if (this.delayMs > 0) await new Promise((resolve) => setTimeout(resolve, this.delayMs))
-    if (this.trouble === 'offline') return route.abort('internetdisconnected')
-    if (this.trouble === 'broken') return this.reply(route, 500, { code: 'XX000', message: 'rahasia internal' })
-
-    const answer = this.handle(request.method(), url, request.postDataJSON())
-    if (this.trouble === 'lost-response') return route.abort('timedout')
+    // Dijawab dengan keadaan saat permintaannya sampai, walaupun balasannya baru datang belakangan.
+    const { trouble, delayMs } = this
+    const isReached = trouble !== 'offline' && trouble !== 'broken'
+    const answer = isReached ? this.handle(request.method(), url, request.postDataJSON()) : {}
+    if (delayMs > 0) await new Promise((resolve) => setTimeout(resolve, delayMs))
+    if (trouble === 'offline') return route.abort('internetdisconnected')
+    if (trouble === 'broken') return this.reply(route, 500, { code: 'XX000', message: 'rahasia internal' })
+    if (trouble === 'lost-response') return route.abort('timedout')
     return this.reply(route, answer.status ?? 200, answer.body, answer.headers)
   }
 
