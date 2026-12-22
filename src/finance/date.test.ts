@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { addDays, daysLeftInMonth, isSameMonth, toLocalDate } from './date'
+import { addDays, daysLeftInMonth, isSameMonth, isValidDate, toLocalDate } from './date'
 
 afterEach(() => vi.unstubAllEnvs())
 
@@ -40,4 +40,10 @@ test.each([
 test('bulan yang sama di tahun lain bukan bulan yang sama', () => {
   expect(isSameMonth('2026-12-01', '2026-12-31')).toBe(true)
   expect(isSameMonth('2025-12-01', '2026-12-01')).toBe(false)
+})
+
+test('hanya tanggal yang benar-benar ada yang diterima', () => {
+  expect(['2026-12-31', '2028-02-29'].every(isValidDate)).toBe(true)
+  const invalid = ['', 'kemarin', '2026-02-29', '2026-04-31', '2026-13-01', '2026-00-10', '2026-1-1']
+  expect(invalid.filter(isValidDate)).toEqual([])
 })

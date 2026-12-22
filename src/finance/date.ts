@@ -5,6 +5,11 @@ export function toLocalDate(moment: Date): LocalDate {
   return formatParts(moment.getFullYear(), moment.getMonth() + 1, moment.getDate())
 }
 
+/** Benar hanya untuk tanggal yang memang ada, jadi 2026-02-29 ditolak. */
+export function isValidDate(date: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) && addDays(date, 0) === date
+}
+
 export function addDays(date: LocalDate, days: number): LocalDate {
   const [year, month, day] = parts(date)
   const moved = new Date(Date.UTC(year, month - 1, day + days))
