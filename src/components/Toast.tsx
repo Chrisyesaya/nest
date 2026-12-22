@@ -6,7 +6,7 @@ export type ToastContent = {
   message: string
   /** Tombol di samping pesannya, misalnya Urungkan. */
   action?: { label: string; run: () => Promise<void> }
-  /** Masalah tetap tampil sampai dicoba lagi atau ditutup. */
+  /** Tetap tampil sampai ditindaklanjuti atau ditutup, misalnya karena gagal menyimpan. */
   isProblem?: boolean
 }
 
