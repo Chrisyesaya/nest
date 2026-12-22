@@ -17,6 +17,8 @@ export type Store = NestData &
     user: User | null
     /** Diisi kalau data di layar gagal diperbarui, jadi mungkin sudah lama. */
     refreshProblem: { reason: string; retry: () => void } | null
+    /** Data terbaru, untuk hitungan yang tidak boleh memakai layar yang mungkin sudah lama. */
+    loadLatest: () => Promise<NestData>
     /** Menghapus semua data, lalu kembali seperti baru pertama kali dibuka. */
     deleteEverything: () => Promise<void>
   }

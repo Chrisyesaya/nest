@@ -34,6 +34,7 @@ export function DemoStore({ children }: { children: ReactNode }) {
         today,
         user: null,
         refreshProblem: null,
+        loadLatest: async () => latest.current,
         deleteEverything: () => commit(() => createDemoData(today)),
       }}
     >

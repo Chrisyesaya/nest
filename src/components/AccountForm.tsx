@@ -13,7 +13,7 @@ import { useSaving } from './useSaving'
 
 /** Tanpa account: menambah akun baru. */
 export function AccountForm({ account, onDone }: { account?: Account; onDone: () => void }) {
-  const { accounts, transactions, today, saveAccount, deleteAccount } = useStore()
+  const { accounts, transactions, today, loadLatest, saveAccount, deleteAccount } = useStore()
   const { isSaving, error, run } = useSaving(onDone)
   const [edited] = useState<Account>(() => account ?? { id: crypto.randomUUID(), name: '', openingBalance: 0 })
   const [name, setName] = useState(edited.name)
@@ -35,12 +35,21 @@ export function AccountForm({ account, onDone }: { account?: Account; onDone: ()
       setShowErrors(true)
       return
     }
-    const renamed = { ...current, name: name.trim() }
-    const saved = typedBalance ? withBalance(renamed, balance ?? 0, transactions, today) : renamed
-    void run(() => saveAccount(saved), {
-      message: `${saved.name} ${account ? 'diubah' : 'ditambahkan'}`,
-      action: undo(() => (account ? saveAccount(account) : deleteAccount(saved.id))),
+    void run(() => saveMatched(name.trim(), balance ?? 0), {
+      message: `${name.trim()} ${account ? 'diubah' : 'ditambahkan'}`,
+      action: undo(() => (account ? saveAccount(account) : deleteAccount(edited.id))),
     })
+  }
+
+  /**
+   * Dihitung dari data terbaru, bukan dari yang ada di layar. Kalau ada transaksi dari perangkat lain
+   * yang belum terlihat, saldo yang diketik sudah termasuk transaksi itu.
+   */
+  async function saveMatched(name: string, balance: number) {
+    if (!account) return saveAccount({ ...edited, name, openingBalance: balance })
+    const latest = await loadLatest()
+    const renamed = { ...(latest.accounts.find(({ id }) => id === edited.id) ?? edited), name }
+    return saveAccount(typedBalance ? withBalance(renamed, balance, latest.transactions, today) : renamed)
   }
 
   function remove() {
