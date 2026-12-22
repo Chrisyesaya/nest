@@ -18,6 +18,8 @@ export default defineConfig({
     locale: 'id-ID',
     timezoneId: 'Asia/Jakarta',
     screenshot: 'only-on-failure',
+    // Tersimpannya aplikasi di perangkat diuji sendiri di pwa.e2e.ts.
+    serviceWorkers: 'block',
   },
   projects: [
     { name: 'HP', use: { ...devices['Pixel 7'], channel: 'chrome', viewport: { width: 390, height: 844 } } },
