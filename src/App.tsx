@@ -1,6 +1,7 @@
 import { MotionConfig } from 'motion/react'
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import { Layout } from './components/Layout'
 import { Loading } from './components/Loading'
 import { ToastProvider } from './components/Toast'
@@ -26,13 +27,15 @@ export function App({ isDemo }: { isDemo: boolean }) {
   )
   return (
     <MotionConfig reducedMotion="user">
-      {isDemo ? (
-        <DemoStore>{screens}</DemoStore>
-      ) : (
-        <Suspense fallback={<Loading />}>
-          <AccountApp>{screens}</AccountApp>
-        </Suspense>
-      )}
+      <ErrorBoundary>
+        {isDemo ? (
+          <DemoStore>{screens}</DemoStore>
+        ) : (
+          <Suspense fallback={<Loading />}>
+            <AccountApp>{screens}</AccountApp>
+          </Suspense>
+        )}
+      </ErrorBoundary>
     </MotionConfig>
   )
 }
