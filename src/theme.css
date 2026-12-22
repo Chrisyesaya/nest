@@ -4,46 +4,59 @@
 @theme {
   /* Warna dan ukuran bawaan Tailwind dihapus supaya hanya token Nest yang bisa dipakai. */
   --color-*: initial;
-  --color-canvas: #f2f2f7;
+  --color-canvas: #eef2f0;
   --color-surface: #ffffff;
-  --color-ink: #1c1c1e;
-  --color-ink-secondary: #636366;
-  --color-separator: #d1d1d6;
+  --color-ink: #12211f;
+  --color-ink-secondary: #4b5c59;
+  --color-separator: #d9e1de;
   --color-accent: #0b7a75;
-  --color-danger: #c9342b;
+  --color-danger: #b92d25;
+  /* Panel atas tiap layar. Merah hanya kalau anggarannya lewat. */
+  --color-panel: #0c4a46;
+  --color-panel-over: #8f231d;
 
-  /* San Francisco di iPhone dan Mac, Geist di perangkat lain. */
-  --font-sans: -apple-system, 'Geist Variable', sans-serif;
+  --font-sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
 
-  /* rem, bukan px, supaya ikut membesar saat ukuran huruf perangkat diperbesar. */
+  /* rem, bukan px, supaya ikut membesar saat ukuran huruf perangkat diperbesar.
+     vw menjaga angka besar tetap muat saat itu terjadi. */
   --text-*: initial;
-  --text-allowance: min(3.5rem, 17vw); /* 56 px, hanya untuk jatah harian. vw menjaga muat saat teks diperbesar */
+  --text-allowance: min(4rem, 17vw); /* 64 px, hanya untuk jatah harian */
   --text-allowance--line-height: 1.1;
-  --text-allowance-long: min(2.625rem, 12vw); /* 42 px, kalau jatahnya jutaan */
-  --text-allowance-long--line-height: 1.1;
-  --text-title: 2.125rem; /* 34 px */
-  --text-title--line-height: 1.2;
+  --text-figure: min(2.75rem, 12vw); /* 44 px, angka utama layar lain dan jatah jutaan */
+  --text-figure--line-height: 1.1;
+  --text-title: 1.5rem; /* 24 px */
+  --text-title--line-height: 1.25;
+  --text-lead: 1.25rem; /* 20 px, kalimat catat cepat */
+  --text-lead--line-height: 1.4;
   --text-body: 1.0625rem; /* 17 px */
-  --text-body--line-height: 1.4;
-  --text-caption: 0.8125rem; /* 13 px */
-  --text-caption--line-height: 1.4;
+  --text-body--line-height: 1.45;
+  --text-caption: 0.9375rem; /* 15 px, ukuran terkecil untuk isi */
+  --text-caption--line-height: 1.45;
+  --text-label: min(0.8125rem, 3.4vw); /* 13 px, hanya nama tab */
+  --text-label--line-height: 1.3;
 
   --radius-*: initial;
-  --radius-group: 12px;
+  --radius-group: 16px;
+  --radius-inner: 12px; /* pilihan di dalam grup */
   --radius-bar: 3px; /* ujung batang grafik */
   --radius-full: 9999px;
 
   /* Area tekan minimal: min-h-touch, min-w-touch. */
   --spacing-touch: 44px;
+  --spacing-action: 48px; /* tombol Catat di HP, tidak ikut membesar supaya tidak menutupi tab */
 }
 
 @layer base {
   body {
-    @apply bg-canvas font-sans text-body text-ink antialiased;
+    @apply bg-canvas font-sans text-body text-ink;
   }
 
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-accent;
+  }
+
+  [data-panel] :focus-visible {
+    outline-color: var(--color-surface);
   }
 
   /* Tanggal bawaan browser rata kiri, padahal isian lain rata kanan. */
