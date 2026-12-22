@@ -32,7 +32,8 @@ function SheetDialog({ title, onClose, children }: SheetProps) {
       onClose={(event) => {
         if (!event.currentTarget.open) onClose()
       }}
-      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-transparent text-ink backdrop:bg-transparent"
+      // clip, bukan hidden: browser menggulir hidden ke isian yang difokus, lalu gerakan naiknya hilang.
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-clip bg-transparent text-ink backdrop:bg-transparent"
     >
       <motion.div
         aria-hidden
