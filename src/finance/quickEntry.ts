@@ -1,12 +1,7 @@
 import { addDays } from './date'
+import type { Draft } from './draft'
 import { parseAmount } from './rupiah'
 import type { Account, Category, LocalDate, Transaction } from './types'
-
-/** Hasil bacaan yang masih bisa dikoreksi. null berarti pengguna perlu mengisinya. */
-export type Draft = Pick<Transaction, 'type' | 'date' | 'note' | 'toAccountId' | 'categoryId'> & {
-  amount: number | null
-  accountId: string | null
-}
 
 type Context = {
   accounts: Account[]
@@ -38,7 +33,7 @@ export function parseQuickEntry(text: string, context: Context): Draft {
       ...common,
       ...transfer,
       type: 'transfer',
-      note: toNote(rest.replace(TRANSFER, ' ')),
+      note: toNote(rest.replace(TRANSFER, ' ').replace(TOP_UP, ' ')),
       categoryId: null,
     }
   }
@@ -56,11 +51,12 @@ export function parseQuickEntry(text: string, context: Context): Draft {
 }
 
 type Match = { index: number; length: number }
-type Mention = Match & { accountId: string; isDestination: boolean }
+type Mention = Match & { accountId: string; role: 'from' | 'to' | null }
 
 const WORD_START = '(?<![\\p{L}\\p{N}])'
 const WORD_END = '(?![\\p{L}\\p{N}])'
 const TRANSFER = wholeWord('transfer')
+const TOP_UP = wholeWord('top\\s*up')
 
 function findAccounts(text: string, accounts: Account[]): Mention[] {
   if (accounts.length === 0) return []
@@ -73,23 +69,62 @@ function findAccounts(text: string, accounts: Account[]): Mention[] {
     index: match.index,
     length: match[0].length,
     accountId: accounts.find((account) => sameText(account.name, match[2]!))!.id,
-    isDestination: match[1]?.toLowerCase() === 'ke',
+    role: match[1] ? (match[1].toLowerCase() === 'ke' ? 'to' : 'from') : null,
   }))
 }
 
 /** Transfer hanya kalau tujuannya akun sendiri. "transfer 500rb ke budi" adalah pengeluaran. */
 function findTransfer(text: string, mentions: Mention[], defaultAccountId: string | null) {
+  const topUp = findTopUpTarget(text, mentions)
+  if (topUp) {
+    // Asal top up tidak ditebak dari akun terakhir, karena sering kali itu e-wallet-nya sendiri.
+    const from = mentions.find((mention) => mention !== topUp)?.accountId ?? null
+    return { accountId: from === topUp.accountId ? null : from, toAccountId: topUp.accountId }
+  }
+
   if (text.search(TRANSFER) === -1) return null
-  const to = mentions.find((mention) => mention.isDestination) ?? mentions[1]
+  const hasSource = mentions.some((mention) => mention.role === 'from')
+  const to =
+    mentions.find((mention) => mention.role === 'to') ??
+    (hasSource ? mentions.find((mention) => mention.role === null) : mentions[1])
   if (!to) return null
   const from = mentions.find((mention) => mention !== to)?.accountId ?? defaultAccountId
   return { accountId: from === to.accountId ? null : from, toAccountId: to.accountId }
 }
 
-function findDate(text: string, today: LocalDate): { value: LocalDate; matches: Match[] } {
-  const matches = findAll(text, wholeWord('kemarin|hari\\s+ini'))
-  const isYesterday = matches[0]?.text.toLowerCase() === 'kemarin'
-  return { value: isYesterday ? addDays(today, -1) : today, matches }
+/** "top up gopay" mengisi GoPay, tapi "top up game gopay" adalah belanja memakai GoPay. */
+function findTopUpTarget(text: string, mentions: Mention[]): Mention | undefined {
+  const [topUp] = findAll(text, TOP_UP)
+  if (!topUp) return undefined
+  const end = topUp.index + topUp.length
+  return mentions.find(
+    ({ index, role }) =>
+      role === 'to' ||
+      (role === null && index >= end && /^\s*(saldo\s*)?$/i.test(text.slice(end, index))),
+  )
+}
+
+const DATE_WORDS = wholeWord(
+  [
+    'kemarin\\s+(?:lusa|dulu)',
+    'kemarin',
+    'hari\\s+ini',
+    'besok',
+    'lusa',
+    '(?:minggu|bulan)\\s+(?:lalu|depan)',
+    '(?:tanggal|tgl)\\s*\\d{1,2}',
+    '\\d{1,2}[/-]\\d{1,2}(?:[/-]\\d{2,4})?',
+  ].join('|'),
+)
+
+/** Hanya "kemarin" dan "hari ini" yang dibaca. Keterangan waktu lain diisi pengguna, bukan ditebak. */
+function findDate(text: string, today: LocalDate): { value: LocalDate | null; matches: Match[] } {
+  const matches = findAll(text, DATE_WORDS)
+  if (matches.length === 0) return { value: today, matches }
+  const words = new Set(matches.map((match) => match.text.toLowerCase().replace(/\s+/g, ' ')))
+  if (words.size > 1) return { value: null, matches }
+  if (words.has('hari ini')) return { value: today, matches }
+  return { value: words.has('kemarin') ? addDays(today, -1) : null, matches }
 }
 
 const NUMBER = /(?<![\p{L}\p{N}]|\d[.,])(rp\.?\s*)?(\d+(?:[.,]\d+)*)(\s*(?:ribu|rb|k|juta|jt))?(?![\p{L}\p{N}]|[.,]\d)/giu

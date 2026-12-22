@@ -181,3 +181,46 @@ test('kemarin di awal bulan dan tahun', () => {
   const context = { accounts, categories, history: [], today: '2027-01-01' }
   expect(parseQuickEntry('kopi 25rb kemarin', context).date).toBe('2026-12-31')
 })
+
+describe('top up', () => {
+  test('mengisi akun yang disebut, asalnya tidak ditebak', () => {
+    expect(read('top up gopay 50rb')).toMatchObject({
+      type: 'transfer',
+      amount: 50_000,
+      accountId: null,
+      toAccountId: 'gopay',
+      note: '',
+    })
+  })
+
+  test.each(['top up gopay 50rb dari bca', 'topup saldo gopay 50rb bca', 'top up 50rb bca ke gopay'])(
+    '%s',
+    (text) => {
+      expect(read(text)).toMatchObject({ type: 'transfer', accountId: 'bca', toAccountId: 'gopay' })
+    },
+  )
+
+  test('barang lain yang dibayar memakai akun adalah pengeluaran', () => {
+    expect(read('top up game 50rb gopay')).toMatchObject({
+      type: 'expense',
+      accountId: 'gopay',
+      note: 'Top up game',
+    })
+  })
+})
+
+test('transfer dengan asal yang disebut belakangan', () => {
+  expect(read('transfer gopay dari bca 500rb')).toMatchObject({
+    accountId: 'bca',
+    toAccountId: 'gopay',
+  })
+})
+
+describe('tanggal yang tidak dikenali diminta, bukan ditebak', () => {
+  test.each(['besok', 'lusa', 'kemarin lusa', '20/12', 'tgl 5', 'minggu lalu', 'hari ini kemarin'])(
+    'kopi 25rb %s',
+    (when) => {
+      expect(read(`kopi 25rb ${when}`)).toMatchObject({ date: null, amount: 25_000, note: 'Kopi' })
+    },
+  )
+})
