@@ -19,6 +19,8 @@
   --text-*: initial;
   --text-allowance: 3.5rem; /* 56 px, hanya untuk jatah harian */
   --text-allowance--line-height: 1.1;
+  --text-allowance-long: 2.625rem; /* 42 px, kalau jatahnya jutaan */
+  --text-allowance-long--line-height: 1.1;
   --text-title: 2.125rem; /* 34 px */
   --text-title--line-height: 1.2;
   --text-body: 1.0625rem; /* 17 px */
@@ -28,6 +30,7 @@
 
   --radius-*: initial;
   --radius-group: 12px;
+  --radius-bar: 3px; /* ujung batang grafik */
   --radius-full: 9999px;
 
   /* Area tekan minimal: min-h-touch, min-w-touch. */
@@ -41,5 +44,11 @@
 
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-accent;
+  }
+
+  /* Tanggal bawaan browser rata kiri, padahal isian lain rata kanan. */
+  ::-webkit-datetime-edit,
+  ::-webkit-date-and-time-value {
+    text-align: right;
   }
 }

@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, useDragControls } from 'motion/react'
 import { type ReactNode, useId, useLayoutEffect, useRef } from 'react'
 
 type SheetProps = { title: string; onClose: () => void; children: ReactNode }
@@ -11,6 +11,7 @@ export function Sheet({ open, ...props }: SheetProps & { open: boolean }) {
 function SheetDialog({ title, onClose, children }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
+  const dragControls = useDragControls()
 
   // <dialog> bawaan browser sudah mengurus fokus, tombol Escape, dan halaman di belakangnya.
   // close() sebelum dilepas mengembalikan fokus ke tombol yang membuka sheet.
@@ -48,8 +49,21 @@ function SheetDialog({ title, onClose, children }: SheetProps) {
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
         transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
+        drag="y"
+        dragListener={false}
+        dragControls={dragControls}
+        dragConstraints={{ top: 0, bottom: 0 }}
+        dragElastic={{ top: 0, bottom: 1 }}
+        onDragEnd={(_, { offset, velocity }) => {
+          if (offset.y > 120 || velocity.y > 500) onClose()
+        }}
       >
-        <header className="grid grid-cols-[1fr_auto_1fr] items-center py-2">
+        {/* Hanya bagian atas yang bisa ditarik, supaya isi sheet tetap bisa digulir. */}
+        <header
+          onPointerDown={(event) => dragControls.start(event)}
+          className="grid cursor-grab touch-none grid-cols-[1fr_auto_1fr] items-center pb-2 active:cursor-grabbing"
+        >
+          <span aria-hidden className="col-span-3 mx-auto mt-2 h-1 w-9 rounded-full bg-ink-secondary/50" />
           <button
             type="button"
             onClick={onClose}
