@@ -12,7 +12,12 @@ test.beforeEach(async ({ page }) => {
 })
 
 const panel = (page: Page) => page.locator('[data-panel]')
-const refocus = (page: Page) => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })))
+
+/** Kembali ke aplikasi setelah meninggalkannya beberapa saat. */
+async function comeBack(page: Page, afterSeconds = 60) {
+  await page.clock.fastForward(afterSeconds * 1_000)
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })))
+}
 
 async function openForm(page: Page, sentence: string) {
   await page.getByRole('button', { name: 'Catat' }).click()
@@ -151,16 +156,25 @@ test.describe('sesudah masuk', () => {
       category_id: null,
       created_at: '2026-12-22T02:00:00+00:00',
     })
-    await refocus(page)
+    await comeBack(page)
     await expect(panel(page)).toContainText('Rp900.000')
     await expect(page.getByRole('button', { name: /Dari laptop/ })).toBeVisible()
+  })
+
+  test('berpindah aplikasi sebentar tidak mengunduh ulang semuanya', async ({ page }) => {
+    await page.goto('/')
+    await expect(panel(page)).toContainText('Rp1.000.000')
+    const before = server.requests.length
+    await comeBack(page, 5)
+    await page.waitForTimeout(500)
+    expect(server.requests).toHaveLength(before)
   })
 
   test('data lama tetap terlihat dengan peringatan kalau gagal diperbarui', async ({ page }) => {
     await page.goto('/')
     await expect(panel(page)).toContainText('Rp1.000.000')
     server.trouble = 'offline'
-    await refocus(page)
+    await comeBack(page)
     await expect(page.getByText('Data di layar mungkin belum terbaru.')).toBeVisible()
     await expect(panel(page)).toContainText('Rp1.000.000')
 

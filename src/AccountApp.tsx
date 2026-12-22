@@ -10,6 +10,8 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: 1,
+      // Berpindah aplikasi sebentar, misalnya untuk melihat saldo bank, tidak mengunduh semuanya lagi.
+      staleTime: 30_000,
       // Saat offline tetap dicoba lalu gagal, supaya ada pesannya dan tidak memuat selamanya.
       networkMode: 'always',
       refetchOnReconnect: true,
