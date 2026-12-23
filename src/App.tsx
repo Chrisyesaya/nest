@@ -7,12 +7,15 @@ import { Loading } from './components/Loading'
 import { NewVersionNotice } from './components/NewVersionNotice'
 import { ToastProvider } from './components/Toast'
 import { SettingsPage } from './pages/SettingsPage'
-import { hasServer } from './server/config'
 import { DemoStore } from './store/DemoStore'
 import { DeviceStore } from './store/DeviceStore'
 import { tabs } from './tabs'
 
-const AccountApp = lazy(() => import('./AccountApp'))
+// Ditulis langsung, bukan lewat hasServer, supaya kode Supabase ikut dibuang dari build yang tanpa akun.
+const AccountApp =
+  import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
+    ? lazy(() => import('./AccountApp'))
+    : null
 
 export function App({ isDemo }: { isDemo: boolean }) {
   const screens = (
@@ -34,7 +37,7 @@ export function App({ isDemo }: { isDemo: boolean }) {
       <ErrorBoundary>
         {isDemo ? (
           <DemoStore>{screens}</DemoStore>
-        ) : !hasServer ? (
+        ) : !AccountApp ? (
           <DeviceStore>{screens}</DeviceStore>
         ) : (
           <Suspense fallback={<Loading />}>
