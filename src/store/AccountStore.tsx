@@ -51,8 +51,8 @@ export function AccountStore({
     return (
       <StartPage
         today={today}
-        email={user.email ?? ''}
-        signOut={signOut}
+        note={`Masuk sebagai ${user.email ?? ''}.`}
+        leave={{ label: 'Ganti akun', run: signOut }}
         onStart={async (first) => {
           if (await startUsingNest(first)) queryClient.setQueryData(queryKey, first)
           else await refetch({ throwOnError: true })
@@ -84,6 +84,8 @@ export function AccountStore({
         ...data,
         ...actions,
         today,
+        isDemo: false,
+        backup: null,
         user: { email: user.email ?? '', photoUrl: user.user_metadata.avatar_url, signOut },
         refreshProblem: error && !isFetching ? { reason: reasonOf(error), retry: () => void refetch() } : null,
         loadLatest: async () => {

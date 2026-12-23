@@ -13,8 +13,11 @@ export type Actions = {
 export type Store = NestData &
   Actions & {
     today: LocalDate
-    /** null di mode demo. */
+    isDemo: boolean
+    /** null kalau tidak memakai akun. */
     user: User | null
+    /** Hanya ada kalau datanya cuma tersimpan di perangkat ini. */
+    backup: Backup | null
     /** Diisi kalau data di layar gagal diperbarui, jadi mungkin sudah lama. */
     refreshProblem: { reason: string; retry: () => void } | null
     /** Data terbaru, untuk hitungan yang tidak boleh memakai layar yang mungkin sudah lama. */
@@ -23,13 +26,26 @@ export type Store = NestData &
     deleteEverything: () => Promise<void>
   }
 
+export type Backup = {
+  /** Kapan terakhir dicadangkan, atau null. */
+  lastAt: string | null
+  /** Sudah lama ada catatan yang belum dicadangkan. */
+  isDue: boolean
+  /** Mengunduh semua data sebagai berkas. */
+  save: () => Promise<void>
+  /** Mengganti semua data dengan isi cadangan. Hasilnya untuk mengurungkannya. */
+  restore: Restore
+}
+
+export type Restore = (data: NestData, savedAt: string) => Promise<() => Promise<void>>
+
 type User = { email: string; photoUrl?: string; signOut: () => Promise<void> }
 
 export const StoreContext = createContext<Store | null>(null)
 
 export function useStore(): Store {
   const store = useContext(StoreContext)
-  if (!store) throw new Error('useStore harus dipakai di dalam DemoStore atau AccountStore')
+  if (!store) throw new Error('useStore harus dipakai di dalam DemoStore, DeviceStore, atau AccountStore')
   return store
 }
 
