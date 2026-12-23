@@ -25,18 +25,11 @@ jobs:
       - run: npm run test:e2e
 
   # Versi untuk umum: dibangun tanpa alamat Supabase, jadi datanya hanya ada di perangkat penggunanya.
-  tayang:
+  bangun:
     needs: tes
     if: github.ref == 'refs/heads/main' && !github.event.repository.private
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.pages.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -49,8 +42,21 @@ jobs:
         run: "! grep -rli supabase dist"
       # Pages tidak mengenal alamat tiap layar, jadi semuanya dijawab dengan aplikasinya.
       - run: cp dist/index.html dist/404.html
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+
+  # Dipisah dari yang mengunggah: kalau penayangannya diulang, berkasnya tidak terunggah dua kali lalu ditolak.
+  tayang:
+    needs: bangun
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
       - id: pages
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
