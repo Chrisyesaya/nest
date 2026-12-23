@@ -226,6 +226,19 @@ test('tab bar tidak pernah tertutup isi halaman, termasuk di HP yang mendatar', 
   expect(hidden).toBe(0)
 })
 
+test('keyboard HP tidak menutupi nominal dan tombol Simpan', async ({ page }) => {
+  // Tanpa ini, keyboard Chrome Android menimpa sheet-nya dan ruang yang tersisa tidak ikut mengecil.
+  await expect(page.locator('meta[name=viewport]')).toHaveAttribute('content', /interactive-widget=resizes-content/)
+  await page.getByRole('button', { name: 'Catat' }).click()
+  // Yang tersisa di HP selebar 390 px selama keyboardnya terbuka.
+  await page.setViewportSize({ width: 390, height: 440 })
+  const sentence = page.getByLabel('Ketik transaksi dalam satu kalimat')
+  await sentence.fill('kopi 25rb')
+  for (const item of [sentence, page.getByLabel('Nominal'), page.getByRole('button', { name: 'Simpan' })]) {
+    await expect(item).toBeInViewport({ ratio: 1 })
+  }
+})
+
 test('huruf 200% tidak memotong nama atau membuat halaman bergeser', async ({ page }) => {
   for (const path of ['', '/transaksi', '/anggaran', '/laporan', '/pengaturan']) {
     await page.goto(`/demo${path}`)
