@@ -6,13 +6,14 @@ const controlClass =
   'min-h-12 min-w-0 flex-1 appearance-none bg-transparent text-right font-medium outline-none placeholder:font-normal placeholder:text-ink-secondary'
 
 /** label berupa teks, atau isian lain di sebelah kiri yang punya namanya sendiri. */
-type FieldProps = { label: ReactNode; error?: string }
+type FieldProps = { label: ReactNode; error?: string; hint?: string }
 type ControlProps = { id: string; 'aria-invalid': boolean; 'aria-describedby'?: string }
 
-/** Satu baris formulir: nama di kiri, isian di kanan, pesan salah di bawahnya. */
+/** Satu baris formulir: nama di kiri, isian di kanan, pesan salah atau bantuannya di bawah. */
 function Field({
   label,
   error,
+  hint,
   children,
 }: FieldProps & { children: (control: ControlProps) => ReactNode }) {
   const id = useId()
@@ -38,13 +39,14 @@ function Field({
           {error}
         </p>
       )}
+      {hint && !error && <p className="pb-2.5 text-right text-caption text-ink-secondary tabular-nums">{hint}</p>}
     </div>
   )
 }
 
-export function TextField({ label, error, ...props }: FieldProps & ComponentProps<'input'>) {
+export function TextField({ label, error, hint, ...props }: FieldProps & ComponentProps<'input'>) {
   return (
-    <Field label={label} error={error}>
+    <Field label={label} error={error} hint={hint}>
       {(control) => <input {...control} {...props} className={controlClass} />}
     </Field>
   )
@@ -73,7 +75,10 @@ export function Chevron() {
   )
 }
 
-/** Menerima "25rb" maupun 25000. Selama diketik teksnya dibiarkan, lalu dirapikan setelah selesai. */
+/**
+ * Menerima "25rb" maupun 25000. Selama diketik teksnya dibiarkan, dan bacaannya ditunjukkan di bawah supaya
+ * jumlah nolnya tidak perlu dihitung. Setelah selesai baru dirapikan.
+ */
 export function AmountField({
   amount,
   onAmountChange,
@@ -91,6 +96,7 @@ export function AmountField({
   return (
     <TextField
       {...props}
+      hint={typed !== null && amount != null ? formatRupiah(amount) : undefined}
       inputMode="decimal"
       autoComplete="off"
       value={typed ?? (amount == null ? '' : formatRupiah(amount))}

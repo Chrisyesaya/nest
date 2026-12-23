@@ -21,7 +21,7 @@ export function checkDraft(draft: Draft, categories: Category[]): Result {
   const toAccountId = type === 'transfer' ? draft.toAccountId : null
   const errors: DraftErrors = {}
 
-  if (amount === null || !isValidAmount(amount)) errors.amount = 'Isi nominalnya, misalnya 25rb.'
+  if (amount === null || !isValidAmount(amount)) errors.amount = 'Isi nominalnya, misalnya 25000.'
   if (accountId === null) errors.accountId = 'Pilih akunnya.'
   if (type === 'transfer' && toAccountId === null) errors.toAccountId = 'Pilih akun tujuannya.'
   if (toAccountId !== null && toAccountId === accountId) {

@@ -34,17 +34,17 @@ export function checkFirstData(
     const key = name.trim().toLowerCase()
     if (key === '') errors[id] = 'Isi nama akunnya.'
     else if (names.has(key)) errors[id] = 'Nama akun ini sudah ada.'
-    else if (balance === undefined) errors[id] = 'Tulis saldonya, misalnya 250rb.'
+    else if (balance === undefined) errors[id] = 'Tulis saldonya, misalnya 250000.'
     names.add(key)
   }
   if (filled.length === 0 && accounts[0]) errors[accounts[0].id] = 'Isi minimal satu akun.'
 
   for (const { id } of categories) {
-    if (id in limits && limits[id] === undefined) errors[id] = 'Tulis nominalnya, misalnya 500rb.'
+    if (id in limits && limits[id] === undefined) errors[id] = 'Tulis nominalnya, misalnya 500000.'
   }
   if (payday === null) errors.payday = 'Pilih tanggal gajianmu.'
   const isMidPeriod = payday !== null && isAfterPayday(today, payday)
-  if (isMidPeriod && spent === undefined) errors.spent = 'Tulis nominalnya, misalnya 500rb.'
+  if (isMidPeriod && spent === undefined) errors.spent = 'Tulis nominalnya, misalnya 500000.'
 
   if (payday === null || Object.keys(errors).length > 0) return { ok: false, errors }
   // Di hari gajian belum ada yang terpakai, jadi isiannya tidak ditampilkan dan tidak dihitung.

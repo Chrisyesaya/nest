@@ -86,7 +86,7 @@ test.describe('sesudah masuk', () => {
     for (const text of ['-25rb', '0', '1e9', '99999999999999999999', '25.000,50', '1.250jt', '０５０００', 'dua puluh ribu', '25rb30rb']) {
       await amount.fill(text)
       await page.getByRole('button', { name: 'Simpan' }).click()
-      await expect(page.getByText('Isi nominalnya, misalnya 25rb.'), text).toBeVisible()
+      await expect(page.getByText('Isi nominalnya, misalnya 25000.'), text).toBeVisible()
     }
     expect(server.transactions).toEqual([])
   })
