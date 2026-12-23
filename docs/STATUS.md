@@ -26,3 +26,7 @@
 1. Coba di HP Android dan iPhone sungguhan, terutama setelah dipasang ke layar utama.
 2. Dengarkan pemakai pertama: apakah formulir awalnya langsung dipahami.
 3. Target tabungan, transaksi berulang, dan pengingat tagihan, sesuai PRD. Belum dimulai.
+
+## Tentang riwayat commit
+
+Repo publik ini berisi semua commit dari repo kerja yang privat, dengan penulis, tanggal, pesan, dan isi yang sama. Yang diganti hanya alamat email penulisnya, menjadi alamat anonim GitHub milik orang yang sama. Pull request 1 sampai 13 yang disebut di pesan merge ada di repo privat itu, jadi tidak bisa dibuka dari sini.
