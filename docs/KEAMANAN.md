@@ -45,7 +45,7 @@ Header di `vercel.json` membatasi Nest hanya boleh menghubungi dirinya sendiri d
 
 | Risiko | Tingkat | Penjelasan |
 | --- | --- | --- |
-| Pendaftaran lupa ditutup | Sedang | Orang lain bisa membuat akun di project-mu. Mereka hanya melihat datanya sendiri, tapi memakai jatah gratismu. Langkahnya ada di [SAMBUNGKAN.md](SAMBUNGKAN.md) |
+| Pendaftaran lupa ditutup | Sedang | Orang lain bisa membuat akun di project-mu. Mereka hanya melihat datanya sendiri, tapi memakai jatah gratismu. `npm run check:server` memberi tahu kalau masih terbuka |
 | Tidak ada cadangan otomatis | Sedang | Paket gratis Supabase tidak mencadangkan. Ekspor CSV sesekali |
 | Sesi tersimpan di browser | Rendah | Siapa pun yang memegang perangkatmu dalam keadaan terbuka bisa melihat datanya. Keluar dari perangkat bersama |
 | Perubahan di dua perangkat | Rendah | Yang terakhir disimpan yang berlaku |

@@ -23,6 +23,7 @@ Jangan pernah menaruh **secret key** (`sb_secret_...`) atau Client Secret Google
 2. Isi alamat project dan publishable key dari [Settings, API Keys](https://supabase.com/dashboard/project/_/settings/api-keys/).
 3. `npm run dev`, buka `http://localhost:5173`, lalu masuk dengan Google dan isi formulir pertamanya.
 4. **Tutup pendaftaran.** Setelah kamu berhasil masuk, matikan [Allow new users to sign up](https://supabase.com/dashboard/project/_/auth/providers). Sejak itu hanya akunmu yang bisa masuk, dan orang lain diarahkan ke demo.
+5. **Periksa hasilnya** dengan `npm run check:server`. Perintah ini hanya membaca pengaturannya dari luar, dan menyebutkan apa yang masih kurang. Lanjutkan kalau semuanya lolos.
 
 ## 4. Tayangkan
 
