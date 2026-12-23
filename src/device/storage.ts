@@ -87,6 +87,13 @@ export function askToKeep(): void {
   navigator.storage?.persist?.().catch(() => {})
 }
 
+/**
+ * Safari, dan semua browser di iPhone, menghapus data situs yang seminggu tidak dibuka. Yang dipasang ke
+ * layar utama tidak ikut dihapus: https://webkit.org/tracking-prevention/
+ */
+export const isWipedWhenUnused = (): boolean =>
+  navigator.vendor.startsWith('Apple') && !matchMedia('(display-mode: standalone)').matches
+
 let channel: BroadcastChannel | null = null
 const getChannel = () => (channel ??= new BroadcastChannel(NAME))
 

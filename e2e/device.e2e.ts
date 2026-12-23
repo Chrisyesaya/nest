@@ -164,6 +164,38 @@ test('diingatkan mencadangkan setelah dua minggu, dan berhenti setelah dicadangk
   await expect(reminder).toHaveCount(0)
 })
 
+test.describe('browser yang menghapus data situs setelah seminggu', () => {
+  // Bukan Safari sungguhan. Yang diuji hanya apa yang dilakukan Nest di sana.
+  test.beforeEach(async ({ context }) => {
+    await context.addInitScript(() => Object.defineProperty(navigator, 'vendor', { value: 'Apple Computer, Inc.' }))
+  })
+
+  test('disuruh memasang dulu, dan diingatkan sebelum datanya sempat dihapus', async ({ page }) => {
+    await page.goto('.')
+    await expect(page.getByText('Pasang Nest dulu')).toBeVisible()
+    await check(page, 'Halaman pertama di Safari')
+    await start(page)
+    const reminder = page.getByText('Catatanmu baru ada di perangkat ini.')
+    await page.getByRole('link', { name: 'Pengaturan' }).click()
+    await expect(page.getByText('ikut dihapus kalau Nest seminggu tidak dibuka')).toBeVisible()
+    await expect(reminder).toHaveCount(0)
+    await startAt(page, '2026-12-25T10:00:00+07:00')
+    await page.reload()
+    await expect(reminder).toBeVisible()
+  })
+
+  test('yang sudah dipasang ke layar utama tidak diperingatkan', async ({ page }) => {
+    await page.addInitScript(() => {
+      const { matchMedia } = window
+      window.matchMedia = (query) =>
+        query.includes('standalone') ? ({ matches: true } as MediaQueryList) : matchMedia.call(window, query)
+    })
+    await page.goto('.')
+    await expect(page.getByRole('button', { name: 'Mulai pakai' })).toBeVisible()
+    await expect(page.getByText('Pasang Nest dulu')).toHaveCount(0)
+  })
+})
+
 test('hapus semua data kembali ke halaman pertama, juga di tab lain', async ({ page, context }) => {
   await start(page)
   const other = await context.newPage()
