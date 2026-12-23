@@ -21,6 +21,8 @@ const close = async (page: Page) => {
 }
 
 test('semua layar dan sheet di demo', async ({ page }) => {
+  // Belasan layar diperiksa satu per satu, jadi lebih lama dari tes lain.
+  test.slow()
   await page.goto('/demo')
   await check(page, 'Hari ini')
   await page.getByRole('button', { name: 'Catat' }).click()
