@@ -24,7 +24,7 @@ flowchart TB
 ## Aturan yang dijaga
 
 - **`src/finance` tidak mengenal React maupun Supabase.** Semua angka di layar berasal dari sana, jadi satu aturan cukup diuji di satu tempat.
-- **`src/server` satu-satunya yang mengenal Supabase,** dan dimuat terpisah. Demo dan pemakaian tanpa akun tidak pernah mengunduhnya.
+- **`src/server` satu-satunya yang mengenal Supabase,** dan dimuat terpisah. Demo tidak pernah menjalankannya, dan versi tanpa akun tidak memuatnya sama sekali.
 - **Layar tidak tahu sedang memakai data yang mana.** `DemoStore`, `DeviceStore`, dan `AccountStore` memberi bentuk yang sama, dan ketiganya mengubah data dengan fungsi yang sama dari `finance/changes`.
 - **Saldo tidak disimpan.** Dihitung dari saldo awal dan transaksi, jadi tidak ada dua angka yang bisa berselisih.
 
