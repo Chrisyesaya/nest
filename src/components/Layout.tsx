@@ -35,7 +35,7 @@ export function Layout() {
             role="status"
             className="flex items-center justify-between gap-4 bg-ink px-4 pt-[env(safe-area-inset-top)] text-caption text-surface md:px-8"
           >
-            <span className="py-2.5">Data di layar mungkin belum terbaru. {refreshProblem.reason}</span>
+            <span className="py-2.5">{`Data di layar mungkin belum terbaru. ${refreshProblem.reason}`}</span>
             <button
               type="button"
               onClick={refreshProblem.retry}

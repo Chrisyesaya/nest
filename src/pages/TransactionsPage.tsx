@@ -99,7 +99,7 @@ export function TransactionsPage() {
       {isFiltered && (
         <div className="-my-4 flex items-center justify-between gap-4">
           <p role="status" className="text-ink-secondary">
-            {found.length} transaksi
+            {`${found.length} transaksi`}
           </p>
           <button
             type="button"

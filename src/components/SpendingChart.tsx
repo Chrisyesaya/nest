@@ -31,7 +31,7 @@ export function SpendingChart({ amounts, period, today }: Props) {
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
         <h2 className="font-medium">Belanja harian</h2>
         <p className="text-caption text-surface/85 tabular-nums">
-          {dayLabel} <span className="font-bold text-surface">{formatRupiah(amount)}</span>
+          <span>{dayLabel}</span> <span className="font-bold text-surface">{formatRupiah(amount)}</span>
         </p>
       </div>
 

@@ -27,13 +27,11 @@ export function TransactionRows({
             <span className="min-w-0 grow basis-40">
               <span className="line-clamp-2 font-medium break-words">{transactionTitle(transaction)}</span>
               <span className="line-clamp-2 text-caption text-ink-secondary">
-                {transactionDetail(transaction, accounts, categories)}
-                {showDay && ` · ${formatDay(transaction.date, today)}`}
+                {[transactionDetail(transaction, accounts, categories), ...(showDay ? [formatDay(transaction.date, today)] : [])].join(' · ')}
               </span>
             </span>
             <span className="shrink-0 font-semibold tabular-nums">
-              {transaction.type === 'income' && '+'}
-              {formatRupiah(transaction.amount)}
+              {`${transaction.type === 'income' ? '+' : ''}${formatRupiah(transaction.amount)}`}
             </span>
           </button>
         </CollapsingRow>
