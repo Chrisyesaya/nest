@@ -13,9 +13,9 @@ Aplikasi keuangan pribadi yang menjawab satu pertanyaan: berapa uang yang masih 
   <img src="docs/gambar/laptop.png" width="74%" alt="Layar Anggaran di laptop, dengan belanja harian dan tagihan tetap berdampingan">
 </p>
 
-Ketik "kopi 25rb gopay", dan jatah hari itu langsung dihitung ulang. Bisa dipasang di HP, dan datanya sama di semua perangkat.
+Ketik "kopi 25rb gopay", dan jatah hari itu langsung dihitung ulang. Bisa dipasang di HP, dan jalan tanpa internet.
 
-**[Coba demonya](https://chrisyesaya.github.io/nest/)** langsung di browser. Tidak perlu akun, semua datanya contoh, dan yang kamu ketik hilang saat halamannya dimuat ulang.
+**[Pakai Nest](https://chrisyesaya.github.io/nest/)**, gratis dan tanpa akun. Catatanmu tersimpan di perangkatmu sendiri dan tidak dikirim ke mana pun. Kalau mau lihat-lihat dulu, ada [contohnya](https://chrisyesaya.github.io/nest/demo) dengan data fiktif.
 
 ## Kenapa dibuat
 
@@ -29,7 +29,9 @@ Mencatatnya juga harus cepat, karena catatan yang merepotkan tidak akan bertahan
 - Catat dengan satu kalimat, lalu koreksi sebelum disimpan
 - Transfer antar akun yang tidak dihitung sebagai pengeluaran
 - Anggaran per kategori, laporan bulanan, pencarian, dan ekspor CSV
-- Dipasang di layar utama HP. Demonya tetap jalan tanpa internet
+- Dipasang di layar utama HP, dan mencatat tanpa internet
+- Cadangan ke berkas, untuk pindah perangkat atau berjaga-jaga
+- Opsional: sambungkan ke Supabase milikmu, supaya datanya sama di semua perangkat
 
 ## Bagian yang paling sulit
 
@@ -47,6 +49,7 @@ flowchart LR
   pages[Layar] --> finance[finance<br/>hitungan, tanpa React]
   pages --> store{Store}
   store --> demo[Demo<br/>hanya di memori]
+  store --> device[Tanpa akun<br/>IndexedDB di perangkat]
   store --> account[Akun]
   account --> server[server<br/>satu-satunya yang<br/>mengenal Supabase]
   server --> db[(PostgreSQL<br/>Row Level Security)]
@@ -55,7 +58,8 @@ flowchart LR
 ```
 src/
   finance/       hitungan jatah, saldo, anggaran, dan pembaca kalimat, tanpa React
-  store/         data dan aksi untuk layar: satu versi demo, satu versi akun
+  store/         data dan aksi untuk layar: demo, tanpa akun, dan dengan akun
+  device/        penyimpanan di perangkat, untuk yang tanpa akun
   server/        satu-satunya yang berbicara dengan Supabase
   pages/         satu berkas per layar
   components/    bagian yang dipakai bersama
@@ -71,10 +75,10 @@ Butuh Node.js 22.22 atau lebih baru.
 
 ```
 npm install
-npm run dev        # lalu buka http://localhost:5173/demo
+npm run dev        # lalu buka http://localhost:5173
 ```
 
-Tanpa pengaturan apa pun, Nest berjalan sebagai demo. Untuk memakai data sendiri, ikuti [docs/SAMBUNGKAN.md](docs/SAMBUNGKAN.md).
+Tanpa pengaturan apa pun, datanya tersimpan di browser. Untuk memakai akun Google dan beberapa perangkat, ikuti [docs/SAMBUNGKAN.md](docs/SAMBUNGKAN.md).
 
 ## Tes
 
@@ -97,7 +101,9 @@ Hasil pemeriksaannya, termasuk yang belum terbukti, ada di [docs/KEAMANAN.md](do
 ## Batasan
 
 - Login Google dan penyimpanan di Supabase baru diuji dengan server tiruan dan PostgreSQL di laptop, belum dengan project sungguhan.
-- Mencatat butuh internet. Yang jalan tanpa internet baru demonya.
+- Tanpa akun, datanya hanya ada di satu browser. Kalau data browsernya dihapus atau perangkatnya hilang, yang tersisa hanya cadangannya. Nest mengingatkan setelah dua minggu.
+- Di iPhone, Safari menghapus data situs yang tidak dibuka seminggu, kecuali Nest dipasang ke layar utama. Yang dipasang punya data sendiri, jadi pasang dulu sebelum mulai mencatat.
+- Dengan akun, mencatat butuh internet.
 - Kalau dua perangkat mengubah transaksi yang sama, yang terakhir disimpan yang berlaku.
 - Project Supabase gratis dijeda setelah seminggu tidak dipakai, dan tidak punya cadangan otomatis.
 
@@ -105,4 +111,4 @@ Aturan produk dan rumusnya ada di [docs/PRD.md](docs/PRD.md).
 
 ## Lisensi
 
-[MIT](LICENSE). Boleh dipakai, diubah, dan disebarkan, asal keterangan lisensinya ikut disertakan. Nest dibuat untuk dipakai sendiri, jadi tidak ada layanan bersama: untuk menyimpan data, sambungkan ke Supabase milikmu lewat [docs/SAMBUNGKAN.md](docs/SAMBUNGKAN.md).
+[MIT](LICENSE). Boleh dipakai, diubah, dan disebarkan, asal keterangan lisensinya ikut disertakan. Tidak ada server bersama, jadi tidak ada catatan keuangan orang lain yang dikumpulkan.

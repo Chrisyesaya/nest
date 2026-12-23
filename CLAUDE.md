@@ -17,12 +17,13 @@ Aplikasi keuangan pribadi. Sumber kebenaran: `docs/PRD.md`. Jangan menambah fitu
 - `src/pages/`: satu berkas per layar
 - `src/finance/`: logika nominal, jatah, saldo, dan catat cepat, tanpa React
 - `src/tabs.ts`: daftar tab, dipakai navigasi dan route
-- `src/store/`: data dan aksi yang dipakai layar. `DemoStore` hanya di memori, `AccountStore` menyimpan ke Supabase dulu, baru mengubah layar
-- `src/server/`: satu-satunya yang memakai Supabase. Tidak boleh ikut dimuat di demo
+- `src/store/`: data dan aksi yang dipakai layar. `DemoStore` hanya di memori, `DeviceStore` menyimpan di browser untuk yang tanpa akun, `AccountStore` menyimpan ke Supabase dulu, baru mengubah layar
+- `src/server/`: satu-satunya yang memakai Supabase. Tidak boleh ikut dimuat di demo atau tanpa akun
+- `src/device/`: IndexedDB, satu-satunya yang menyentuh penyimpanan di perangkat
 - `supabase/`: migrasi dan tes aksesnya. Setiap tabel baru wajib punya Row Level Security dan tes
 - `e2e/`: tes browser. `fakeServer.ts` meniru Supabase untuk menguji internet lambat dan gagal
 - `src/demo/`: data contoh fiktif
-- `.github/workflows/periksa.yml`: tes di tiap perubahan, lalu demo di GitHub Pages dari `main`. Repo ini publik
+- `.github/workflows/periksa.yml`: tes di tiap perubahan, lalu versi tanpa akun di GitHub Pages dari `main`. Repo ini publik
 - `docs/ARSITEKTUR.md`: susunan dan alasan keputusannya. `docs/KEAMANAN.md` dan `docs/AUDIT-KEUANGAN.md`: hasil audit, perbarui kalau aturannya berubah
 - Setiap logika di `src/finance/` punya tes di berkas sebelahnya
 

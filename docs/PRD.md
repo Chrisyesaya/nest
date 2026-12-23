@@ -16,8 +16,9 @@ Aplikasi keuangan biasanya menunjukkan uang yang sudah habis. Nest menunjukkan j
 - Jatah hari ini terlihat begitu aplikasi dibuka, tanpa menggulir.
 - Transaksi yang dicatat di HP muncul di laptop saat aplikasinya dibuka.
 - Orang lain bisa mencoba aplikasinya lewat link, tanpa membuat akun.
+- Orang lain bisa memakainya untuk uangnya sendiri, tanpa akun dan tanpa menitipkan datanya. Ditambahkan 23 Desember 2026, karena demo saja tidak membantu siapa pun mengatur uangnya.
 
-**Tidak dikerjakan di versi pertama:** target tabungan, sambungan otomatis ke bank, scan struk, investasi, multi mata uang, akun bersama, dan pencatatan saat offline.
+**Tidak dikerjakan di versi pertama:** target tabungan, sambungan otomatis ke bank, scan struk, investasi, multi mata uang, akun bersama, dan pencatatan saat offline untuk yang masuk dengan akun.
 
 ## Prinsip pengembangan
 
@@ -94,8 +95,10 @@ Ada empat tab: Hari ini, Transaksi, Anggaran, dan Laporan. Pengaturan dibuka dar
 
 | Fitur | Isi | Selesai kalau |
 | --- | --- | --- |
-| Masuk | Login dengan Google, hanya untuk akun pemilik. Orang lain memakai mode demo | Sesi tetap ada setelah browser ditutup |
+| Masuk | Login dengan Google, hanya untuk akun pemilik. Orang lain memakainya tanpa akun | Sesi tetap ada setelah browser ditutup |
 | Mode demo | Data contoh, tanpa login, di alamat `/demo` | Bisa dibuka dari halaman login dan tidak menyimpan apa pun ke database |
+| Tanpa akun | Data tersimpan di perangkat pengguna dan tidak dikirim ke mana pun. Dipakai di alamat utama kalau aplikasinya dibangun tanpa Supabase | Datanya tetap ada setelah browser ditutup, dan mencatat bisa tanpa internet |
+| Cadangan | Hanya untuk yang tanpa akun: unduh berkas, lalu pulihkan di perangkat mana pun. Diingatkan setelah 14 hari ada catatan yang belum dicadangkan | Berkas yang rusak ditolak tanpa mengubah data, dan memulihkan bisa diurungkan |
 | Mulai pertama kali | Satu formulir: akun, saldo, tanggal gajian, batas belanja, dan (opsional) yang sudah terpakai sejak gajian, supaya jatah pertama tidak terlalu besar | Pengguna baru langsung melihat jatah harian setelah selesai |
 | Hari ini | Jatah tersisa, grafik harian sejak gajian, transaksi terakhir, total saldo | Angkanya berubah langsung setelah transaksi disimpan |
 | Catat cepat | Ketik “kopi 25rb gopay”, lalu simpan | Nominal, kategori, akun, dan tanggal terbaca, dan bisa dikoreksi sebelum disimpan |
@@ -106,7 +109,7 @@ Ada empat tab: Hari ini, Transaksi, Anggaran, dan Laporan. Pengaturan dibuka dar
 | Pengaturan | Kelola akun dan saldonya, tanggal gajian, ekspor CSV, keluar, hapus semua data | Hapus semua data meminta konfirmasi |
 | Versi baru | Aplikasi yang masih terbuka mengabarkan ada versi baru | Baru dipakai setelah disetujui, supaya isian yang sedang diketik tidak hilang |
 
-**Setelah versi pertama:** target tabungan, transaksi berulang, pengingat tagihan, dan pencatatan offline.
+**Setelah versi pertama:** target tabungan, transaksi berulang, pengingat tagihan, dan pencatatan offline untuk yang masuk dengan akun.
 
 ## Aturan hitungan
 

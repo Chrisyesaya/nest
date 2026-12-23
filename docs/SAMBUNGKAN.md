@@ -1,6 +1,6 @@
 # Menyambungkan Nest ke akunmu
 
-Selama belum disambungkan, Nest tetap jalan sebagai demo. Yang kamu butuhkan: akun [Supabase](https://supabase.com/dashboard), [Google Cloud](https://console.cloud.google.com), dan [Vercel](https://vercel.com). Paket gratisnya cukup.
+Selama belum disambungkan, Nest dipakai tanpa akun dan datanya hanya ada di browsermu. Yang kamu butuhkan: akun [Supabase](https://supabase.com/dashboard), [Google Cloud](https://console.cloud.google.com), dan [Vercel](https://vercel.com). Paket gratisnya cukup.
 
 Jangan pernah menaruh **secret key** (`sb_secret_...`) atau Client Secret Google di folder ini. Yang masuk ke Nest hanya publishable key, dan build-nya menolak yang lain.
 
@@ -32,7 +32,9 @@ Jangan pernah menaruh **secret key** (`sb_secret_...`) atau Client Secret Google
 3. Ganti Site URL di Supabase dengan alamat itu. Redirect URLs berisi alamat itu dan `http://localhost:5173`.
 4. Buka dari HP, lalu pilih **Tambahkan ke layar utama** di menu Chrome.
 
-Kalau hanya ingin memajang demonya, lewati bagian 1 sampai 3 dan deploy tanpa mengisi apa pun.
+Kalau tidak butuh akun, lewati bagian 1 sampai 3 dan deploy tanpa mengisi apa pun.
+
+Datamu yang sudah tersimpan tanpa akun tidak ikut pindah ke Supabase.
 
 ## 5. Uji keamanannya
 
