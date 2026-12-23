@@ -113,7 +113,7 @@ function UsageRow({
 function SpendingStatus({ category: { monthlyLimit }, spent }: CategoryUsage) {
   if (monthlyLimit === null) return <span className="text-ink-secondary">belum ada batas</span>
   if (spent > monthlyLimit) return <Over amount={spent - monthlyLimit} />
-  return <span className="font-semibold">sisa {formatRupiah(monthlyLimit - spent)}</span>
+  return <span className="font-semibold">{`sisa ${formatRupiah(monthlyLimit - spent)}`}</span>
 }
 
 function BillStatus({ category: { monthlyLimit }, spent }: CategoryUsage) {
@@ -124,5 +124,5 @@ function BillStatus({ category: { monthlyLimit }, spent }: CategoryUsage) {
 }
 
 function Over({ amount }: { amount: number }) {
-  return <span className="font-semibold text-danger">lewat {formatRupiah(amount)}</span>
+  return <span className="font-semibold text-danger">{`lewat ${formatRupiah(amount)}`}</span>
 }

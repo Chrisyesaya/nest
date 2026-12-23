@@ -31,6 +31,7 @@ Aplikasi keuangan pribadi. Sumber kebenaran: `docs/PRD.md`. Jangan menambah fitu
 - Isi 17 px, keterangan paling kecil 15 px. Ukuran 13 px hanya untuk nama tab.
 - Ukuran huruf memakai rem supaya ikut membesar. Area tekan minimal 44 px.
 - Tanpa gradasi, bayangan, kartu bertumpuk, emoji, atau ikon berwarna-warni.
+- Satu elemen berisi satu teks utuh, misalnya {`sisa ${nominal}`}, bukan `sisa {nominal}`. Terjemahan otomatis Chrome membekukan teks yang disambung, jadi angkanya salah.
 - Satu angka besar per layar. Gerakan hanya saat ada tindakan, dan ikut reduced motion.
 
 ## Data

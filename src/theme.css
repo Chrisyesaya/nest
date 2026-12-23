@@ -59,10 +59,14 @@
     outline-color: var(--color-surface);
   }
 
-  /* Tanggal bawaan browser rata kiri, padahal isian lain rata kanan. */
+  /* Tanggal bawaan browser rata kiri, padahal isian lain rata kanan. Baris pertama untuk Chrome di HP. */
+  input[type='date'],
   ::-webkit-datetime-edit,
   ::-webkit-date-and-time-value {
     justify-content: flex-end;
     text-align: right;
+  }
+  ::-webkit-date-and-time-value {
+    margin: 0;
   }
 }

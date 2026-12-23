@@ -146,6 +146,36 @@ test('kategori baru dikenali dari namanya, dan menghapusnya menjelaskan akibatny
   await expect(page.getByRole('button', { name: /Pasir kucing/ })).toContainText('Tanpa kategori')
 })
 
+test('mengetik cepat di kolom cari tidak kehilangan huruf', async ({ page }) => {
+  await openTab(page, 'Transaksi')
+  const search = page.getByLabel('Cari transaksi')
+  await search.focus()
+  // Semua hurufnya datang sebelum layarnya sempat diperbarui, seperti di HP yang sibuk.
+  await page.evaluate(() => {
+    const input = document.activeElement as HTMLInputElement
+    const type = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
+    for (const letter of 'nasi padang') {
+      type.call(input, input.value + letter)
+      input.dispatchEvent(new InputEvent('input', { bubbles: true, data: letter, inputType: 'insertText' }))
+    }
+  })
+  await expect(search).toHaveValue('nasi padang')
+  await expect(page.getByRole('button', { name: /^Nasi padang/ }).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Bakso/ })).toHaveCount(0)
+  await expect(page).toHaveURL(/cari=nasi\+padang/)
+
+  await page.getByRole('button', { name: 'Hapus filter' }).click()
+  await expect(search).toHaveValue('')
+  await expect(page.getByRole('button', { name: /^Bakso/ }).first()).toBeVisible()
+
+  // Menekan tab yang sama lagi juga mengosongkan pencariannya.
+  await search.pressSequentially('nasi')
+  await expect(page.getByRole('button', { name: /^Bakso/ })).toHaveCount(0)
+  await openTab(page, 'Transaksi')
+  await expect(search).toHaveValue('')
+  await expect(page.getByRole('button', { name: /^Bakso/ }).first()).toBeVisible()
+})
+
 test('data demo yang berantakan bisa dikembalikan', async ({ page }) => {
   await record(page, 'sepatu 900rb')
   await expect(panel(page)).toContainText('Lewat dari jatah hari ini')

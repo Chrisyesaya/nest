@@ -1,5 +1,5 @@
-import { type ComponentProps, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { type ComponentProps, useEffect, useState } from 'react'
+import { useLocation, useNavigationType, useSearchParams } from 'react-router'
 import { Chevron } from '../components/fields'
 import { Group } from '../components/Group'
 import { Page } from '../components/Page'
@@ -18,6 +18,15 @@ export function TransactionsPage() {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
 
   const get = (name: string) => params.get(name) ?? ''
+  // Alamat diperbarui belakangan. Kalau kolomnya menunggu alamat, huruf yang diketik cepat hilang.
+  const [text, setText] = useState(get('cari'))
+  // Tab Transaksi yang ditekan lagi membuka daftarnya tanpa filter. Dijalankan hanya saat halamannya dibuka,
+  // bukan tiap huruf. Perubahan dari halaman ini sendiri selalu REPLACE.
+  const { key } = useLocation()
+  const isFromOutside = useNavigationType() !== 'REPLACE'
+  useEffect(() => {
+    if (isFromOutside) setText(params.get('cari') ?? '')
+  }, [key])
   const set = (name: string, value: string) => {
     setVisibleCount(PAGE_SIZE)
     setParams(
@@ -31,7 +40,7 @@ export function TransactionsPage() {
   }
 
   const found = filterTransactions(transactions, categories, {
-    text: get('cari'),
+    text,
     category: get('kategori'),
     accountId: get('akun'),
     month: get('bulan'),
@@ -46,8 +55,11 @@ export function TransactionsPage() {
         <>
       <input
         type="search"
-        value={get('cari')}
-        onChange={(event) => set('cari', event.target.value)}
+        value={text}
+        onChange={(event) => {
+          setText(event.target.value)
+          set('cari', event.target.value)
+        }}
         aria-label="Cari transaksi"
         placeholder="Cari catatan atau kategori"
         className="min-h-12 w-full appearance-none rounded-group bg-surface px-4 text-ink placeholder:text-ink-secondary"
@@ -87,11 +99,14 @@ export function TransactionsPage() {
       {isFiltered && (
         <div className="-my-4 flex items-center justify-between gap-4">
           <p role="status" className="text-ink-secondary">
-            {found.length} transaksi
+            {`${found.length} transaksi`}
           </p>
           <button
             type="button"
-            onClick={() => setParams({}, { replace: true })}
+            onClick={() => {
+              setText('')
+              setParams({}, { replace: true })
+            }}
             className="min-h-touch font-semibold text-accent hover:opacity-80"
           >
             Hapus filter

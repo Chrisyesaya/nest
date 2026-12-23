@@ -55,7 +55,7 @@ function SheetDialog({ title, onClose, onVanish, children }: SheetProps & { onVa
         transition={{ duration: 0.25 }}
       />
       <motion.div
-        className="absolute inset-x-0 bottom-0 mx-auto max-h-[90dvh] max-w-xl overflow-y-auto rounded-t-group bg-canvas px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+        className="absolute inset-x-0 bottom-0 mx-auto max-h-[calc(100dvh-1.5rem)] max-w-xl scroll-pb-24 overflow-y-auto rounded-t-group bg-canvas px-4"
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
@@ -86,7 +86,8 @@ function SheetDialog({ title, onClose, onVanish, children }: SheetProps & { onVa
             {title}
           </h2>
         </header>
-        {children}
+        {/* Jaraknya di sini, bukan di pembungkusnya, supaya tombol Simpan bisa menempel di dasar sheet. */}
+        <div className="pb-[max(1rem,env(safe-area-inset-bottom))]">{children}</div>
       </motion.div>
     </dialog>
   )

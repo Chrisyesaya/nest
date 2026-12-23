@@ -2,10 +2,9 @@ import { type FormEvent, useState } from 'react'
 import type { AmountInput } from '../finance/rupiah'
 import type { Category } from '../finance/types'
 import { useStore } from '../store'
-import { Button } from './Button'
 import { DeleteButton } from './DeleteButton'
 import { AmountField, TextField } from './fields'
-import { SaveError } from './SaveError'
+import { SubmitBar } from './SubmitBar'
 import { undo } from './Toast'
 import { useSaving } from './useSaving'
 
@@ -87,10 +86,7 @@ export function CategoryForm({ category, onDone }: { category?: Category; onDone
         Batas baru berlaku sejak gajian terakhir. Tagihan tetap seperti kos tidak memotong jatah harian, kecuali
         kelebihannya.
       </p>
-      <SaveError message={error} />
-      <Button type="submit" isBusy={isSaving}>
-        {isSaving ? 'Menyimpan…' : 'Simpan'}
-      </Button>
+      <SubmitBar isSaving={isSaving} error={error} />
       {category && (
         <DeleteButton
           label="Hapus kategori"
