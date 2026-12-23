@@ -4,5 +4,7 @@ export function download(name: string, type: string, ...parts: string[]) {
   link.href = url
   link.download = name
   link.click()
-  URL.revokeObjectURL(url)
+  // Tidak langsung, karena sebagian browser baru membaca isinya setelah ini selesai. Cadangan yang gagal
+  // terunduh tidak ketahuan sampai dibutuhkan.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }

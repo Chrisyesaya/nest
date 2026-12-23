@@ -98,7 +98,7 @@ Ada empat tab: Hari ini, Transaksi, Anggaran, dan Laporan. Pengaturan dibuka dar
 | Masuk | Login dengan Google, hanya untuk akun pemilik. Orang lain memakainya tanpa akun | Sesi tetap ada setelah browser ditutup |
 | Mode demo | Data contoh, tanpa login, di alamat `/demo` | Bisa dibuka dari halaman login dan tidak menyimpan apa pun ke database |
 | Tanpa akun | Data tersimpan di perangkat pengguna dan tidak dikirim ke mana pun. Dipakai di alamat utama kalau aplikasinya dibangun tanpa Supabase | Datanya tetap ada setelah browser ditutup, dan mencatat bisa tanpa internet |
-| Cadangan | Hanya untuk yang tanpa akun: unduh berkas, lalu pulihkan di perangkat mana pun. Diingatkan setelah 14 hari ada catatan yang belum dicadangkan | Berkas yang rusak ditolak tanpa mengubah data, dan memulihkan bisa diurungkan |
+| Cadangan | Hanya untuk yang tanpa akun: unduh berkas, lalu pulihkan di perangkat mana pun. Diingatkan setelah 14 hari ada catatan yang belum dicadangkan, atau 3 hari di Safari yang menghapus data situs setelah seminggu tidak dibuka | Berkas yang rusak ditolak tanpa mengubah data, dan memulihkan bisa diurungkan |
 | Mulai pertama kali | Satu formulir: akun, saldo, tanggal gajian, batas belanja, dan (opsional) yang sudah terpakai sejak gajian, supaya jatah pertama tidak terlalu besar | Pengguna baru langsung melihat jatah harian setelah selesai |
 | Hari ini | Jatah tersisa, grafik harian sejak gajian, transaksi terakhir, total saldo | Angkanya berubah langsung setelah transaksi disimpan |
 | Catat cepat | Ketik “kopi 25rb gopay”, lalu simpan | Nominal, kategori, akun, dan tanggal terbaca, dan bisa dikoreksi sebelum disimpan |
