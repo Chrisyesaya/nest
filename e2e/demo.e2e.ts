@@ -42,7 +42,7 @@ test('tanpa nominal belum bisa disimpan', async ({ page }) => {
   await page.getByRole('button', { name: 'Catat' }).click()
   await page.getByLabel('Ketik transaksi dalam satu kalimat').fill('kopi')
   await page.getByRole('button', { name: 'Simpan' }).click()
-  await expect(page.getByText('Isi nominalnya, misalnya 25rb.')).toBeVisible()
+  await expect(page.getByText('Isi nominalnya, misalnya 25000.')).toBeVisible()
   await expect(page.getByLabel('Nominal')).toBeFocused()
 })
 
@@ -92,6 +92,21 @@ test('nominal yang sudah terisi diganti, bukan disambung', async ({ page }) => {
   await expect(amount).toBeFocused()
   await page.keyboard.type('50rb')
   await expect(amount).toHaveValue('50rb')
+})
+
+test('nominal yang sedang diketik langsung terbaca rupiahnya, tanpa mengubah yang diketik', async ({ page }) => {
+  await page.getByRole('button', { name: 'Catat' }).click()
+  const amount = page.getByLabel('Nominal')
+  await amount.click()
+  for (const [text, reading] of [['1500000', 'Rp1.500.000'], ['1,5jt', 'Rp1.500.000'], ['150000', 'Rp150.000']] as const) {
+    await amount.fill('')
+    await amount.pressSequentially(text)
+    await expect(amount).toHaveValue(text)
+    await expect(page.getByRole('dialog').getByText(reading, { exact: true })).toBeVisible()
+  }
+  // Yang tidak terbaca tidak menampilkan angka apa pun.
+  await amount.fill('1.5')
+  await expect(page.getByRole('dialog').getByText(/^Rp/)).toHaveCount(0)
 })
 
 test('batas yang diturunkan membuat anggarannya lewat', async ({ page }) => {

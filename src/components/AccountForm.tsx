@@ -26,7 +26,7 @@ export function AccountForm({ account, onDone }: { account?: Account; onDone: ()
 
   const isTaken = accounts.some(({ id, name: other }) => id !== edited.id && sameName(other, name))
   const nameError = name.trim() === '' ? 'Isi nama akunnya.' : isTaken ? 'Nama akun ini sudah ada.' : undefined
-  const balanceError = balance === undefined ? 'Tulis saldonya, misalnya 250rb.' : undefined
+  const balanceError = balance === undefined ? 'Tulis saldonya, misalnya 250000.' : undefined
 
   function save(event: FormEvent) {
     event.preventDefault()

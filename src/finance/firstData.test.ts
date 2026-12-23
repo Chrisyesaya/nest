@@ -79,14 +79,14 @@ describe('yang salah ditunjukkan di isiannya', () => {
     expect(errorsOf({ accounts })).toEqual({
       a: 'Isi nama akunnya.',
       c: 'Nama akun ini sudah ada.',
-      d: 'Tulis saldonya, misalnya 250rb.',
+      d: 'Tulis saldonya, misalnya 250000.',
     })
   })
   test('batas yang tidak terbaca dan tanggal gajian yang belum dipilih', () => {
     expect(errorsOf({ limits: { makan: undefined }, payday: null })).toEqual({
-      makan: 'Tulis nominalnya, misalnya 500rb.',
+      makan: 'Tulis nominalnya, misalnya 500000.',
       payday: 'Pilih tanggal gajianmu.',
     })
-    expect(errorsOf({ spent: undefined })).toEqual({ spent: 'Tulis nominalnya, misalnya 500rb.' })
+    expect(errorsOf({ spent: undefined })).toEqual({ spent: 'Tulis nominalnya, misalnya 500000.' })
   })
 })
