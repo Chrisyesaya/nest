@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { readFileSync } from 'node:fs'
-import { expect, type Page, test } from '@playwright/test'
+import { chromium, expect, type Page, test } from '@playwright/test'
 import { DEVICE_URL } from '../playwright.config'
 import { startAt } from './date'
 import { collectProblems } from './problems'
@@ -207,6 +207,82 @@ test('browser yang menolak penyimpanan dijelaskan', async ({ page }) => {
   })
   await page.goto('.')
   await expect(page.getByRole('alert')).toContainText('tidak mengizinkan Nest menyimpan data')
+})
+
+test('tetap ada setelah seluruh browser dimatikan', async ({}, info) => {
+  const open = async () => {
+    const context = await chromium.launchPersistentContext(info.outputPath('profil'), {
+      channel: 'chrome',
+      baseURL: DEVICE_URL,
+      locale: 'id-ID',
+      timezoneId: 'Asia/Jakarta',
+    })
+    await startAt(context, '2026-12-22T10:00:00+07:00')
+    return { context, page: await context.newPage() }
+  }
+  const first = await open()
+  await start(first.page)
+  await record(first.page, 'kopi 25rb')
+  await first.context.close()
+
+  const again = await open()
+  await again.page.goto('.')
+  await expect(panel(again.page)).toContainText('Rp75.000')
+  await again.context.close()
+})
+
+test('pemulihan yang gagal di tengah tidak menyentuh data lama', async ({ page }) => {
+  await start(page)
+  await page.getByRole('link', { name: 'Pengaturan' }).click()
+  const backup = await saveBackup(page)
+  await record(page, 'kopi 25rb')
+  await page.evaluate(() => {
+    const { put } = IDBObjectStore.prototype
+    // Tertulis, lalu transaksinya batal sebelum selesai, seperti saat perangkatnya mati.
+    IDBObjectStore.prototype.put = function (...parts) {
+      const request = put.apply(this, parts)
+      request.onsuccess = () => this.transaction.abort()
+      return request
+    }
+  })
+  await page.getByRole('button', { name: 'Pulihkan dari cadangan' }).click()
+  await page.getByLabel('Pilih berkas').setInputFiles(backup.path)
+  await page.getByRole('button', { name: 'Pulihkan', exact: true }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'gagal menyimpan' })).toBeVisible()
+  await page.goto('.')
+  await expect(panel(page)).toContainText('Rp75.000')
+})
+
+test('data yang rusak tidak dihitung, bisa diunduh, dan diganti dengan cadangan', async ({ page }) => {
+  await start(page)
+  await page.getByRole('link', { name: 'Pengaturan' }).click()
+  const backup = await saveBackup(page)
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const opening = indexedDB.open('nest')
+        opening.onsuccess = () => {
+          const transaction = opening.result.transaction('nest', 'readwrite')
+          const store = transaction.objectStore('nest')
+          const reading = store.get('data')
+          reading.onsuccess = () => {
+            reading.result.data.accounts[0].openingBalance = Number.NaN
+            store.put(reading.result, 'data')
+          }
+          transaction.oncomplete = () => resolve()
+        }
+      }),
+  )
+  await page.goto('.')
+  await expect(page.getByRole('alert')).toContainText('Isi datamu rusak')
+  await check(page, 'Data rusak')
+  expect(readFileSync((await saveBackup(page, 'Unduh data yang rusak')).path, 'utf8')).toContain('"Tunai"')
+  await page.getByRole('button', { name: 'Pulihkan cadangan' }).click()
+  await page.getByLabel('Pilih berkas').setInputFiles(backup.path)
+  await page.getByRole('button', { name: 'Pulihkan', exact: true }).click()
+  await expect(panel(page)).toContainText('Rp100.000')
+  await page.reload()
+  await expect(panel(page)).toContainText('Rp100.000')
 })
 
 test.describe('tanpa internet', () => {

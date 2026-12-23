@@ -95,6 +95,7 @@ Tes browser mencakup internet lambat, server gagal, sesi berakhir, pemakaian den
 - Pengguna hanya bisa membaca dan mengubah barisnya sendiri, dan itu dipaksakan di database.
 - Yang ada di browser hanya publishable key. Build-nya menolak key jenis lain.
 - Nest tidak pernah meminta PIN atau password bank.
+- Tanpa akun, tidak ada catatan yang dikirim ke mana pun. Rinciannya di [docs/PRIVASI.md](docs/PRIVASI.md).
 
 Hasil pemeriksaannya, termasuk yang belum terbukti, ada di [docs/KEAMANAN.md](docs/KEAMANAN.md). Hasil audit hitungannya di [docs/AUDIT-KEUANGAN.md](docs/AUDIT-KEUANGAN.md).
 
@@ -108,6 +109,10 @@ Hasil pemeriksaannya, termasuk yang belum terbukti, ada di [docs/KEAMANAN.md](do
 - Project Supabase gratis dijeda setelah seminggu tidak dipakai, dan tidak punya cadangan otomatis.
 
 Aturan produk dan rumusnya ada di [docs/PRD.md](docs/PRD.md).
+
+## Ikut mengerjakan
+
+Keadaan terakhirnya ada di [docs/STATUS.md](docs/STATUS.md), dan caranya di [CONTRIBUTING.md](CONTRIBUTING.md). Masalah keamanan dilaporkan lewat [SECURITY.md](SECURITY.md).
 
 ## Lisensi
 

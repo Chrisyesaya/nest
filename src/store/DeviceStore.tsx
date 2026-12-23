@@ -8,6 +8,7 @@ import { checkData, toBackup } from '../finance/backup'
 import { changes } from '../finance/changes'
 import { addDays, toLocalDate } from '../finance/date'
 import type { NestData } from '../finance/types'
+import { BrokenDataPage } from '../pages/BrokenDataPage'
 import { WelcomePage } from '../pages/WelcomePage'
 import { type Actions, type Restore, StoreContext, useToday } from '.'
 
@@ -18,11 +19,16 @@ export function DeviceStore({ children }: { children: ReactNode }) {
   const today = useToday()
   /** undefined berarti belum dibaca, null berarti belum mulai dipakai. */
   const [saved, setSaved] = useState<Saved | null>()
+  const [broken, setBroken] = useState<Saved | null>(null)
   const [error, setError] = useState<unknown>(null)
 
   const load = useCallback(async () => {
     try {
-      setSaved(await readSaved())
+      const latest = await readSaved()
+      // Angka dari data yang rusak lebih buruk daripada tidak ada angka.
+      const isBroken = latest !== null && checkData(latest.data) === null
+      setBroken(isBroken ? latest : null)
+      if (!isBroken) setSaved(latest)
       setError(null)
     } catch (failure) {
       setError(failure)
@@ -34,7 +40,7 @@ export function DeviceStore({ children }: { children: ReactNode }) {
     return onSavedElsewhere(load)
   }, [load])
 
-  if (saved === undefined) {
+  if (saved === undefined && !broken) {
     return error ? <LoadFailed reason={reasonOf(error)} onRetry={load} /> : <Loading />
   }
 
@@ -46,11 +52,20 @@ export function DeviceStore({ children }: { children: ReactNode }) {
         return { data, backedUpAt: savedAt, unsavedSince: null }
       }),
     )
+    setBroken(null)
     askToKeep()
     return async () => setSaved(await updateSaved(() => previous))
   }
 
-  if (saved === null) {
+  if (broken) {
+    return (
+      <BrokenDataPage
+        onDownload={() => download(`nest-rusak-${today}.json`, 'application/json', JSON.stringify(broken))}
+        onRestore={restore}
+      />
+    )
+  }
+  if (!saved) {
     return (
       <WelcomePage
         today={today}
