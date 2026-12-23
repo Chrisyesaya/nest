@@ -22,6 +22,7 @@ Aplikasi keuangan pribadi. Sumber kebenaran: `docs/PRD.md`. Jangan menambah fitu
 - `supabase/`: migrasi dan tes aksesnya. Setiap tabel baru wajib punya Row Level Security dan tes
 - `e2e/`: tes browser. `fakeServer.ts` meniru Supabase untuk menguji internet lambat dan gagal
 - `src/demo/`: data contoh fiktif
+- `.github/workflows/periksa.yml`: tes di tiap perubahan, lalu demo di GitHub Pages dari `main`. Repo ini publik
 - `docs/ARSITEKTUR.md`: susunan dan alasan keputusannya. `docs/KEAMANAN.md` dan `docs/AUDIT-KEUANGAN.md`: hasil audit, perbarui kalau aturannya berubah
 - Setiap logika di `src/finance/` punya tes di berkas sebelahnya
 

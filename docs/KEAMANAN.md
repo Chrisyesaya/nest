@@ -39,7 +39,7 @@ flowchart LR
 | Secret key di kode, build, atau riwayat Git | Tidak ada | dicari di seluruh riwayat |
 | Dependency dengan kerentanan yang diketahui | 0 | `npm audit` |
 
-Header di `vercel.json` membatasi Nest hanya boleh menghubungi dirinya sendiri dan Supabase, dan tidak bisa ditampilkan di dalam situs lain. Tes browser memakai header yang sama.
+Header di `vercel.json` membatasi Nest hanya boleh menghubungi dirinya sendiri dan Supabase, dan tidak bisa ditampilkan di dalam situs lain. Tes browser memakai header yang sama. Demo di GitHub Pages tidak memakainya, karena Pages tidak bisa mengatur header, tapi demo itu dibangun tanpa alamat Supabase dan tidak punya data siapa pun.
 
 ## Risiko yang tersisa
 

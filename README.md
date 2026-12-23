@@ -15,7 +15,7 @@ Aplikasi keuangan pribadi yang menjawab satu pertanyaan: berapa uang yang masih 
 
 Ketik "kopi 25rb gopay", dan jatah hari itu langsung dihitung ulang. Bisa dipasang di HP, dan datanya sama di semua perangkat.
 
-**Mencobanya:** jalankan seperti di bawah, lalu buka `/demo`. Tidak perlu akun, dan semua datanya contoh.
+**[Coba demonya](https://chrisyesaya.github.io/nest/)** langsung di browser. Tidak perlu akun, semua datanya contoh, dan yang kamu ketik hilang saat halamannya dimuat ulang.
 
 ## Kenapa dibuat
 
@@ -102,3 +102,7 @@ Hasil pemeriksaannya, termasuk yang belum terbukti, ada di [docs/KEAMANAN.md](do
 - Project Supabase gratis dijeda setelah seminggu tidak dipakai, dan tidak punya cadangan otomatis.
 
 Aturan produk dan rumusnya ada di [docs/PRD.md](docs/PRD.md).
+
+## Lisensi
+
+[MIT](LICENSE). Boleh dipakai, diubah, dan disebarkan, asal keterangan lisensinya ikut disertakan. Nest dibuat untuk dipakai sendiri, jadi tidak ada layanan bersama: untuk menyimpan data, sambungkan ke Supabase milikmu lewat [docs/SAMBUNGKAN.md](docs/SAMBUNGKAN.md).

@@ -6,11 +6,13 @@ import { hasServer } from './server/config'
 import '@fontsource-variable/hanken-grotesk/index.css'
 import './theme.css'
 
-const isDemoPath = /^\/demo(\/|$)/.test(location.pathname)
+// Di GitHub Pages alamat dasarnya /nest/, di tempat lain /.
+const base = import.meta.env.BASE_URL
+const isDemoPath = /^demo(\/|$)/.test(location.pathname.slice(base.length))
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter basename={isDemoPath ? '/demo' : undefined}>
+    <BrowserRouter basename={isDemoPath ? `${base}demo` : base}>
       <App isDemo={isDemoPath || !hasServer} />
     </BrowserRouter>
   </StrictMode>,

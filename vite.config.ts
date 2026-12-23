@@ -23,14 +23,15 @@ export default defineConfig(({ mode }) => {
           short_name: 'Nest',
           description: 'Lihat berapa uang yang masih aman dipakai hari ini.',
           lang: 'id',
-          start_url: '/',
+          // Relatif, supaya ikut alamat dasarnya.
+          start_url: '.',
           display: 'standalone',
           theme_color: '#0c4a46',
           background_color: '#0c4a46',
           icons: [
-            { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
-            { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
-            { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+            { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+            { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+            { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
           ],
         },
         workbox: {

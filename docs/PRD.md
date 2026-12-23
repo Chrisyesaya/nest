@@ -253,7 +253,7 @@ Selesai kalau transaksi dari HP muncul di laptop, serta Quality Gate 2 dan 4 lol
 - [x] Cek keyboard, kontras, dan ukuran huruf besar
 - [x] Ekspor CSV dan hapus semua data
 - [x] Tes alur utama dengan Playwright
-- [ ] README dengan screenshot dan link demo (link demonya menunggu Vercel)
+- [x] README dengan screenshot dan link demo
 - [x] Audit hitungan dan keamanan, hasilnya di `docs/AUDIT-KEUANGAN.md` dan `docs/KEAMANAN.md`
 
 Selesai kalau Quality Gate 3 dan 5 lolos, dan kamu sudah memakainya sendiri seminggu tanpa kembali ke catatan lama.
