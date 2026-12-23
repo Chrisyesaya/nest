@@ -21,6 +21,7 @@ Aplikasi keuangan pribadi. Sumber kebenaran: `docs/PRD.md`. Jangan menambah fitu
 - `supabase/`: migrasi dan tes aksesnya. Setiap tabel baru wajib punya Row Level Security dan tes
 - `e2e/`: tes browser. `fakeServer.ts` meniru Supabase untuk menguji internet lambat dan gagal
 - `src/demo/`: data contoh fiktif
+- `docs/ARSITEKTUR.md`: susunan dan alasan keputusannya. `docs/KEAMANAN.md` dan `docs/AUDIT-KEUANGAN.md`: hasil audit, perbarui kalau aturannya berubah
 - Setiap logika di `src/finance/` punya tes di berkas sebelahnya
 
 ## Tampilan
@@ -32,6 +33,7 @@ Aplikasi keuangan pribadi. Sumber kebenaran: `docs/PRD.md`. Jangan menambah fitu
 - Ukuran huruf memakai rem supaya ikut membesar. Area tekan minimal 44 px.
 - Tanpa gradasi, bayangan, kartu bertumpuk, emoji, atau ikon berwarna-warni.
 - Satu elemen berisi satu teks utuh, misalnya {`sisa ${nominal}`}, bukan `sisa {nominal}`. Terjemahan otomatis Chrome membekukan teks yang disambung, jadi angkanya salah.
+- Formulir di sheet memakai `SubmitBar`, supaya tombolnya tetap terlihat di atas keyboard HP.
 - Satu angka besar per layar. Gerakan hanya saat ada tindakan, dan ikut reduced motion.
 
 ## Data
@@ -39,7 +41,7 @@ Aplikasi keuangan pribadi. Sumber kebenaran: `docs/PRD.md`. Jangan menambah fitu
 - Nominal: bilangan bulat rupiah, tanpa desimal, selalu lebih dari nol.
 - Tanggal: tanggal kalender di perangkat pengguna (`YYYY-MM-DD`), bukan timestamp atau UTC.
 - Jatah dan Anggaran memakai periode gajian (`payPeriod`), Laporan memakai bulan kalender.
-- Saldo dihitung dari saldo awal dan transaksi, tidak disimpan.
+- Saldo dihitung dari saldo awal dan transaksi, tidak disimpan. Hitungan yang mengubah data memakai `loadLatest()`, bukan data di layar.
 
 ## Cara menulis kode
 

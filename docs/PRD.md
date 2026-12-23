@@ -104,6 +104,7 @@ Ada empat tab: Hari ini, Transaksi, Anggaran, dan Laporan. Pengaturan dibuka dar
 | Anggaran | Batas per kategori, penanda tagihan tetap. Kategori bisa ditambah, diganti namanya, dan dihapus | Kategori yang lewat batas terlihat jelas |
 | Laporan | Masuk, keluar, dan rincian kategori per bulan | Bisa pindah bulan dan membuka transaksi dari satu kategori |
 | Pengaturan | Kelola akun dan saldonya, tanggal gajian, ekspor CSV, keluar, hapus semua data | Hapus semua data meminta konfirmasi |
+| Versi baru | Aplikasi yang masih terbuka mengabarkan ada versi baru | Baru dipakai setelah disetujui, supaya isian yang sedang diketik tidak hilang |
 
 **Setelah versi pertama:** target tabungan, transaksi berulang, pengingat tagihan, dan pencatatan offline.
 
@@ -145,6 +146,11 @@ Contoh dengan gajian tanggal 1: anggaran belanja Rp3.100.000 di bulan 31 hari me
 - Satuan yang dikenali: rb, ribu, k, jt, juta, serta angka biasa seperti 25.000.
 - Kategori ditebak dari catatan yang sama sebelumnya, lalu dari kata kunci kategori.
 - Akun yang tidak disebut memakai akun terakhir.
+- Di HP, isian dan tombol Simpan tetap terlihat di atas keyboard. Nominal yang diketik dengan angka saja langsung ditunjukkan rupiahnya.
+
+### Mencocokkan saldo
+
+Mengubah saldo akun menggeser saldo awalnya, bukan membuat transaksi. Selisihnya dihitung dari data terbaru di server, bukan dari yang tampil di layar. Kalau data terbarunya tidak bisa dimuat, saldonya tidak diubah.
 
 ## Tech stack dan hosting
 
@@ -248,6 +254,7 @@ Selesai kalau transaksi dari HP muncul di laptop, serta Quality Gate 2 dan 4 lol
 - [x] Ekspor CSV dan hapus semua data
 - [x] Tes alur utama dengan Playwright
 - [ ] README dengan screenshot dan link demo (link demonya menunggu Vercel)
+- [x] Audit hitungan dan keamanan, hasilnya di `docs/AUDIT-KEUANGAN.md` dan `docs/KEAMANAN.md`
 
 Selesai kalau Quality Gate 3 dan 5 lolos, dan kamu sudah memakainya sendiri seminggu tanpa kembali ke catatan lama.
 
