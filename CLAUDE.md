@@ -8,6 +8,7 @@ Aplikasi keuangan pribadi. Sumber kebenaran: `docs/PRD.md`. Jangan menambah fitu
 - `npm run build`: cek tipe, lalu build ke `dist`
 - `npm test`: jalankan tes
 - `npm run test:e2e`: alur utama di Chrome, lebar 390 px dan 1280 px
+- `npm run check:server`: periksa pengaturan project Supabase yang sungguhan, hanya membaca
 
 ## Struktur
 
