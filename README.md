@@ -6,31 +6,51 @@ Aplikasi keuangan pribadi yang menjawab satu pertanyaan: berapa uang yang masih 
   <img src="docs/gambar/hari-ini.png" width="24%" alt="Layar Hari ini: Rp308.333 masih aman dipakai, dengan grafik belanja sejak gajian">
   <img src="docs/gambar/catat.png" width="24%" alt="Mencatat dengan satu kalimat: kopi 25rb gopay, isiannya terisi sendiri">
   <img src="docs/gambar/anggaran.png" width="24%" alt="Sisa anggaran tiap kategori sampai gajian berikutnya">
-  <img src="docs/gambar/laporan.png" width="24%" alt="Laporan bulanan dengan pengeluaran per kategori">
+  <img src="docs/gambar/lewat.png" width="24%" alt="Panel berubah merah saat anggaran sampai gajian sudah lewat">
+</p>
+<p>
+  <img src="docs/gambar/laporan.png" width="24%" alt="Laporan bulan November dengan pengeluaran per kategori">
+  <img src="docs/gambar/laptop.png" width="74%" alt="Layar Anggaran di laptop, dengan belanja harian dan tagihan tetap berdampingan">
 </p>
 
-Ketik “kopi 25rb gopay”, dan jatah hari itu langsung dihitung ulang. Bisa dipasang di HP, dan datanya sama di semua perangkat.
+Ketik "kopi 25rb gopay", dan jatah hari itu langsung dihitung ulang. Bisa dipasang di HP, dan datanya sama di semua perangkat.
 
 **Mencobanya:** jalankan seperti di bawah, lalu buka `/demo`. Tidak perlu akun, dan semua datanya contoh.
 
-## Tiga keputusan teknis
+## Kenapa dibuat
 
-1. **Mengirim ulang tidak pernah menggandakan transaksi.** Id-nya dibuat di perangkat saat formulir dibuka, jadi klik dua kali atau mencoba lagi setelah internet putus tetap menghasilkan satu baris. Tesnya memutus balasan server tepat setelah datanya tersimpan.
-2. **Akses dijaga database, bukan tampilan.** Semua tabel memakai Row Level Security, dan foreign key-nya memastikan transaksi hanya bisa menunjuk akun dan kategori milik orang yang sama. Tesnya menjalankan migrasi di PostgreSQL, lalu mencoba membobolnya sebagai pengguna lain.
-3. **Hitungan uang terpisah dari tampilan.** `src/finance` tidak mengenal React, dan nominalnya selalu bilangan bulat rupiah. Aturan seperti “transfer tidak mengubah total saldo” diperiksa pada 500 set data acak.
+Aplikasi keuangan biasanya menunjukkan uang yang sudah habis. Yang dibutuhkan saat berdiri di depan kasir justru sebaliknya: masih boleh jajan berapa. Nest membagi sisa anggaran dengan sisa hari sampai gajian, dan menghitungnya lagi setiap ada pengeluaran.
 
-## Menjalankan
+Mencatatnya juga harus cepat, karena catatan yang merepotkan tidak akan bertahan seminggu. Jadi satu transaksi cukup satu kalimat.
 
-Butuh Node.js 22.22 atau lebih baru.
+## Yang bisa dilakukan
 
-```
-npm install
-npm run dev        # lalu buka http://localhost:5173/demo
-```
+- Jatah harian dari gajian ke gajian, dengan tagihan tetap seperti kos dipisahkan
+- Catat dengan satu kalimat, lalu koreksi sebelum disimpan
+- Transfer antar akun yang tidak dihitung sebagai pengeluaran
+- Anggaran per kategori, laporan bulanan, pencarian, dan ekspor CSV
+- Dipasang di layar utama HP. Demonya tetap jalan tanpa internet
 
-Tanpa pengaturan apa pun, Nest berjalan sebagai demo. Untuk memakai data sendiri, ikuti [docs/SAMBUNGKAN.md](docs/SAMBUNGKAN.md).
+## Bagian yang paling sulit
+
+1. **Mengirim ulang tidak pernah menggandakan transaksi.** Id-nya dibuat di perangkat saat formulir dibuka, jadi menekan dua kali atau mencoba lagi setelah internet putus tetap menghasilkan satu baris. Tesnya memutus balasan server tepat setelah datanya tersimpan.
+2. **Akses dijaga database, bukan tampilan.** Semua tabel memakai Row Level Security, dan foreign key-nya memastikan transaksi hanya bisa menunjuk akun milik orang yang sama. Tesnya menjalankan migrasi di PostgreSQL, lalu mencoba membobolnya sebagai pengguna lain.
+3. **Angka yang bisa dibuktikan.** Aturannya ditulis dua kali dengan cara berbeda, lalu dicocokkan pada 9.000 set data acak. Tesnya diuji balik dengan memasukkan 18 kesalahan hitung, dan semuanya tertangkap.
+4. **Diuji di Chrome Android, bukan jendela kecil di laptop.** Di sana baru terlihat bahwa keyboard menutupi tombol Simpan, dan terjemahan otomatis Chrome membekukan angka. Keduanya sudah diperbaiki.
+
+Pertimbangannya ada di [docs/ARSITEKTUR.md](docs/ARSITEKTUR.md).
 
 ## Susunan
+
+```mermaid
+flowchart LR
+  pages[Layar] --> finance[finance<br/>hitungan, tanpa React]
+  pages --> store{Store}
+  store --> demo[Demo<br/>hanya di memori]
+  store --> account[Akun]
+  account --> server[server<br/>satu-satunya yang<br/>mengenal Supabase]
+  server --> db[(PostgreSQL<br/>Row Level Security)]
+```
 
 ```
 src/
@@ -43,7 +63,18 @@ supabase/        skema, aturan akses, dan tesnya
 e2e/             alur utama di browser
 ```
 
-React 19, TypeScript, Vite, Tailwind CSS, TanStack Query, dan Supabase. Demo dimuat terpisah, jadi tidak membawa kode yang mengakses data pengguna.
+**Teknologi:** React 19, TypeScript, Vite, Tailwind CSS, TanStack Query, dan Supabase. Demo dimuat terpisah, jadi tidak membawa kode yang mengakses data pengguna.
+
+## Menjalankan
+
+Butuh Node.js 22.22 atau lebih baru.
+
+```
+npm install
+npm run dev        # lalu buka http://localhost:5173/demo
+```
+
+Tanpa pengaturan apa pun, Nest berjalan sebagai demo. Untuk memakai data sendiri, ikuti [docs/SAMBUNGKAN.md](docs/SAMBUNGKAN.md).
 
 ## Tes
 
@@ -53,6 +84,21 @@ npm run test:e2e   # alur utama di Chrome, lebar 390 px dan 1280 px
 npm run build      # cek tipe, lalu build
 ```
 
-Tes browser mencakup internet lambat, server gagal, sesi berakhir, pemakaian dengan keyboard saja, huruf 200 persen, dan demo tanpa internet.
+Tes browser mencakup internet lambat, server gagal, sesi berakhir, pemakaian dengan keyboard saja, huruf 200 persen, demo tanpa internet, dan pemeriksaan aksesibilitas otomatis (axe, aturan WCAG 2.2 AA) di semua layar.
+
+## Keamanan
+
+- Pengguna hanya bisa membaca dan mengubah barisnya sendiri, dan itu dipaksakan di database.
+- Yang ada di browser hanya publishable key. Build-nya menolak key jenis lain.
+- Nest tidak pernah meminta PIN atau password bank.
+
+Hasil pemeriksaannya, termasuk yang belum terbukti, ada di [docs/KEAMANAN.md](docs/KEAMANAN.md). Hasil audit hitungannya di [docs/AUDIT-KEUANGAN.md](docs/AUDIT-KEUANGAN.md).
+
+## Batasan
+
+- Login Google dan penyimpanan di Supabase baru diuji dengan server tiruan dan PostgreSQL di laptop, belum dengan project sungguhan.
+- Mencatat butuh internet. Yang jalan tanpa internet baru demonya.
+- Kalau dua perangkat mengubah transaksi yang sama, yang terakhir disimpan yang berlaku.
+- Project Supabase gratis dijeda setelah seminggu tidak dipakai, dan tidak punya cadangan otomatis.
 
 Aturan produk dan rumusnya ada di [docs/PRD.md](docs/PRD.md).
