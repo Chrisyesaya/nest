@@ -7,7 +7,9 @@ import { Loading } from './components/Loading'
 import { NewVersionNotice } from './components/NewVersionNotice'
 import { ToastProvider } from './components/Toast'
 import { SettingsPage } from './pages/SettingsPage'
+import { hasServer } from './server/config'
 import { DemoStore } from './store/DemoStore'
+import { DeviceStore } from './store/DeviceStore'
 import { tabs } from './tabs'
 
 const AccountApp = lazy(() => import('./AccountApp'))
@@ -32,6 +34,8 @@ export function App({ isDemo }: { isDemo: boolean }) {
       <ErrorBoundary>
         {isDemo ? (
           <DemoStore>{screens}</DemoStore>
+        ) : !hasServer ? (
+          <DeviceStore>{screens}</DeviceStore>
         ) : (
           <Suspense fallback={<Loading />}>
             <AccountApp>{screens}</AccountApp>

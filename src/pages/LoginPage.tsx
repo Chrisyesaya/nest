@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Button } from '../components/Button'
 import { Cover } from '../components/Cover'
+import { Logo } from '../components/Logo'
 import { supabase } from '../server/supabase'
 
 export function LoginPage({ hasExpired }: { hasExpired: boolean }) {
@@ -35,7 +36,7 @@ export function LoginPage({ hasExpired }: { hasExpired: boolean }) {
   return (
     <Cover title="Masuk">
       <div>
-        <img src="/favicon.svg" alt="" className="size-14 rounded-group" />
+        <Logo className="size-14 rounded-group" />
         <h1 className="mt-6 text-figure font-bold">Nest</h1>
         <p className="mt-2 text-lead">Lihat berapa uang yang masih aman dipakai hari ini.</p>
       </div>

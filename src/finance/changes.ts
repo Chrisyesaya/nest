@@ -10,7 +10,7 @@ export function saveById<Item extends { id: string }>(items: Item[], saved: Item
 const withoutId = <Item extends { id: string }>(items: Item[], removed: string) =>
   items.filter(({ id }) => id !== removed)
 
-/** Semua perubahan data yang bisa dilakukan. Dipakai mode demo, dan untuk layar setelah tersimpan di server. */
+/** Semua perubahan data yang bisa dilakukan. Dipakai semua store. */
 export const changes = {
   saveTransaction: (data: NestData, transaction: Transaction): NestData => ({
     ...data,

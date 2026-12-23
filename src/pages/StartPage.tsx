@@ -21,13 +21,14 @@ const newAccount = (name = '') => ({ id: crypto.randomUUID(), name, balance: nul
 /** Isian pertama: satu formulir, lalu langsung bisa dipakai. */
 export function StartPage({
   today,
-  email,
-  signOut,
+  note,
+  leave,
   onStart,
 }: {
   today: LocalDate
-  email: string
-  signOut: () => Promise<void>
+  /** Di bawah tombolnya: datanya milik siapa atau disimpan di mana. */
+  note: string
+  leave: { label: string; run: () => void }
   onStart: (data: NestData) => Promise<void>
 }) {
   // Id dibuat sekali di sini, jadi mengirim ulang tidak membuat akun atau kategori ganda.
@@ -171,9 +172,9 @@ export function StartPage({
               {isSaving ? 'Menyimpan…' : 'Mulai pakai Nest'}
             </Button>
             <p className="text-center text-caption break-words text-ink-secondary">
-              Masuk sebagai {email}.{' '}
-              <button type="button" onClick={signOut} className="min-h-touch font-semibold text-accent">
-                Ganti akun
+              <span>{note}</span>{' '}
+              <button type="button" onClick={leave.run} className="min-h-touch font-semibold text-accent">
+                {leave.label}
               </button>
             </p>
           </div>

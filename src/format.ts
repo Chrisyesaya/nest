@@ -23,6 +23,11 @@ export function formatShortDate(date: LocalDate): string {
   return shortDateFormat.format(asUtc(date))
 }
 
+/** "25 Nov 2026". */
+export function formatFullDate(date: LocalDate): string {
+  return dayWithYearFormat.format(asUtc(date))
+}
+
 /** month ditulis YYYY-MM. */
 export function formatMonth(month: string): string {
   return monthFormat.format(asUtc(`${month}-01`))
