@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, useIsPresent } from 'motion/react'
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react'
 import { reasonOf } from '../failure'
 
@@ -59,22 +59,43 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       >
         <AnimatePresence>
           {[...problems, ...(toast ? [toast] : [])].map((content) => (
-            <motion.div
+            <ToastCard
               key={keyOf(content)}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="mt-2 flex min-h-14 flex-wrap items-center justify-end gap-x-2 rounded-group bg-ink px-4 text-caption text-surface has-[button]:pr-0"
-            >
-              <span className="min-w-0 grow basis-40 py-2 break-words">{content.message}</span>
-              {content.isProblem && <ToastButton label="Tutup" onClick={() => dismiss(content)} />}
-              {content.action && <ToastButton label={content.action.label} onClick={() => act(content)} />}
-            </motion.div>
+              content={content}
+              onDismiss={() => dismiss(content)}
+              onAct={() => act(content)}
+            />
           ))}
         </AnimatePresence>
       </div>
     </ToastContext>
+  )
+}
+
+function ToastCard({
+  content: { message, action, isProblem },
+  onDismiss,
+  onAct,
+}: {
+  content: ToastContent
+  onDismiss: () => void
+  onAct: () => void
+}) {
+  // Kabar yang sedang menghilang tidak boleh ditekan lagi, supaya Urungkan tidak mengenai tindakan sebelumnya.
+  const isPresent = useIsPresent()
+  return (
+    <motion.div
+      inert={!isPresent}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+      className="mt-2 flex min-h-14 flex-wrap items-center justify-end gap-x-2 rounded-group bg-ink px-4 text-caption text-surface has-[button]:pr-0"
+    >
+      <span className="min-w-0 grow basis-40 py-2 break-words">{message}</span>
+      {isProblem && <ToastButton label="Tutup" onClick={onDismiss} />}
+      {action && <ToastButton label={action.label} onClick={onAct} />}
+    </motion.div>
   )
 }
 
