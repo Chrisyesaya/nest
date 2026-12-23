@@ -4,10 +4,9 @@ import { isAccountUsed } from '../finance/changes'
 import { type AmountInput, parseBalance } from '../finance/rupiah'
 import type { Account } from '../finance/types'
 import { useStore } from '../store'
-import { Button } from './Button'
 import { DeleteButton } from './DeleteButton'
 import { AmountField, TextField } from './fields'
-import { SaveError } from './SaveError'
+import { SubmitBar } from './SubmitBar'
 import { undo } from './Toast'
 import { useSaving } from './useSaving'
 
@@ -85,10 +84,7 @@ export function AccountForm({ account, onDone }: { account?: Account; onDone: ()
           Kalau saldonya beda dengan yang asli, tulis yang asli di sini. Transaksi yang sudah dicatat tidak berubah.
         </p>
       )}
-      <SaveError message={error} />
-      <Button type="submit" isBusy={isSaving}>
-        {isSaving ? 'Menyimpan…' : 'Simpan'}
-      </Button>
+      <SubmitBar isSaving={isSaving} error={error} />
       {account &&
         (isAccountUsed(transactions, account.id) ? (
           <p className="px-4 text-caption text-pretty text-ink-secondary">

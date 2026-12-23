@@ -7,7 +7,7 @@ import { transactionTitle } from '../format'
 import { useStore } from '../store'
 import { Button } from './Button'
 import { AmountField, SelectField, TextField } from './fields'
-import { SaveError } from './SaveError'
+import { SubmitBar } from './SubmitBar'
 import { undo } from './Toast'
 import { useSaving } from './useSaving'
 
@@ -104,6 +104,7 @@ export function TransactionForm({
           placeholder="kopi 25rb gopay"
           autoComplete="off"
           autoCapitalize="none"
+          spellCheck={false}
           enterKeyHint="done"
           maxLength={NOTE_LENGTH}
           className="min-h-16 w-full rounded-group border-2 border-accent bg-surface px-4 text-lead font-semibold outline-none placeholder:font-normal placeholder:text-ink-secondary"
@@ -188,10 +189,7 @@ export function TransactionForm({
         />
       </div>
 
-      <SaveError message={error} />
-      <Button type="submit" isBusy={isSaving}>
-        {isSaving ? 'Menyimpan…' : 'Simpan'}
-      </Button>
+      <SubmitBar isSaving={isSaving} error={error} />
       {transaction && (
         <Button variant="danger" isBusy={isSaving} onClick={() => remove(transaction)}>
           Hapus transaksi
