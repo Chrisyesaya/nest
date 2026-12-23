@@ -1,14 +1,22 @@
 import { AnimatePresence, motion, useDragControls } from 'motion/react'
-import { type ReactNode, useId, useLayoutEffect, useRef } from 'react'
+import { type ReactNode, useId, useLayoutEffect, useRef, useState } from 'react'
 
 type SheetProps = { title: string; onClose: () => void; children: ReactNode }
 
 /** Sheet yang naik dari bawah, di atas layar yang sedang dibuka. */
 export function Sheet({ open, ...props }: SheetProps & { open: boolean }) {
-  return <AnimatePresence>{open && <SheetDialog {...props} />}</AnimatePresence>
+  // Browser bisa menutup dialognya sendiri, misalnya saat tombol Kembali di Android ditekan dua kali.
+  // Kalau dibuka lagi sebelum animasi tutupnya selesai, dialog yang sudah tertutup itu yang dipakai lagi,
+  // dan tidak ada yang muncul. Jadi semuanya dilepas dan dimulai dari awal.
+  const [generation, setGeneration] = useState(0)
+  return (
+    <AnimatePresence key={generation}>
+      {open && <SheetDialog {...props} onVanish={() => setGeneration((count) => count + 1)} />}
+    </AnimatePresence>
+  )
 }
 
-function SheetDialog({ title, onClose, children }: SheetProps) {
+function SheetDialog({ title, onClose, onVanish, children }: SheetProps & { onVanish: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const dragControls = useDragControls()
@@ -30,7 +38,9 @@ function SheetDialog({ title, onClose, children }: SheetProps) {
         onClose()
       }}
       onClose={(event) => {
-        if (!event.currentTarget.open) onClose()
+        if (event.currentTarget.open) return
+        onVanish()
+        onClose()
       }}
       // clip, bukan hidden: browser menggulir hidden ke isian yang difokus, lalu gerakan naiknya hilang.
       className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-clip bg-transparent text-ink backdrop:bg-transparent"
