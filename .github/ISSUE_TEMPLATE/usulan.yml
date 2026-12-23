@@ -1,0 +1,15 @@
+name: Usulan
+description: Sesuatu yang membuat Nest lebih berguna
+labels: [enhancement]
+body:
+  - type: textarea
+    id: masalah
+    attributes:
+      label: Masalahnya
+      description: Apa yang sulit dilakukan sekarang, dan kapan itu terjadi?
+    validations:
+      required: true
+  - type: textarea
+    id: ide
+    attributes:
+      label: Idemu, kalau sudah ada

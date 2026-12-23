@@ -1,0 +1,27 @@
+name: Ada yang salah
+description: Angka yang keliru, layar yang rusak, atau data yang tidak tersimpan
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Issue ini bisa dibaca semua orang. **Pakai angka karangan**, dan jangan melampirkan berkas cadanganmu.
+  - type: textarea
+    id: langkah
+    attributes:
+      label: Langkahnya
+      placeholder: "1. Gajian tanggal 25, batas makan 1,5jt\n2. Catat kopi 25rb\n3. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: hasil
+    attributes:
+      label: Yang terjadi, dan yang seharusnya
+    validations:
+      required: true
+  - type: input
+    id: perangkat
+    attributes:
+      label: Perangkat dan browser
+      placeholder: Pixel 7, Chrome 150
+    validations:
+      required: true

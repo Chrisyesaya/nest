@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Masalah keamanan
+    url: https://github.com/Chrisyesaya/nest/security/advisories/new
+    about: Laporkan tanpa terlihat orang lain.
