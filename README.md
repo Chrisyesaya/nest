@@ -102,7 +102,7 @@ Hasil pemeriksaannya, termasuk yang belum terbukti, ada di [docs/KEAMANAN.md](do
 ## Batasan
 
 - Login Google dan penyimpanan di Supabase baru diuji dengan server tiruan dan PostgreSQL di laptop, belum dengan project sungguhan.
-- Tanpa akun, datanya hanya ada di satu browser. Kalau data browsernya dihapus atau perangkatnya hilang, yang tersisa hanya cadangannya. Nest mengingatkan setelah dua minggu.
+- Tanpa akun, datanya hanya ada di satu browser. Kalau data browsernya dihapus atau perangkatnya hilang, yang tersisa hanya cadangannya. Nest mengingatkan setelah dua minggu, atau tiga hari di Safari.
 - Di iPhone, Safari menghapus data situs yang tidak dibuka seminggu, kecuali Nest dipasang ke layar utama. Yang dipasang punya data sendiri, jadi pasang dulu sebelum mulai mencatat.
 - Dengan akun, mencatat butuh internet.
 - Kalau dua perangkat mengubah transaksi yang sama, yang terakhir disimpan yang berlaku.

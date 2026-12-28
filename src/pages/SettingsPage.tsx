@@ -12,6 +12,7 @@ import { Sheet } from '../components/Sheet'
 import { undo } from '../components/Toast'
 import { useBackup } from '../components/useBackup'
 import { useSaving } from '../components/useSaving'
+import { isWipedWhenUnused } from '../device/storage'
 import { download } from '../download'
 import { accountBalance, totalBalance } from '../finance/balance'
 import { toCsv } from '../finance/csv'
@@ -99,7 +100,9 @@ export function SettingsPage() {
             ? `Masuk sebagai ${user.email}`
             : isDemo
               ? 'Kamu sedang memakai data contoh.'
-              : 'Catatanmu hanya tersimpan di perangkat ini, dan ikut hilang kalau data browsernya dihapus.'}
+              : isWipedWhenUnused()
+                ? 'Catatanmu hanya tersimpan di browser ini, dan ikut dihapus kalau Nest seminggu tidak dibuka. Cadangkan, pasang Nest ke layar utama, lalu pulihkan di sana.'
+                : 'Catatanmu hanya tersimpan di perangkat ini, dan ikut hilang kalau data browsernya dihapus.'}
         </p>
         {user && (
           <Button variant="quiet" onClick={user.signOut}>

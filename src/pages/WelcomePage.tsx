@@ -5,6 +5,7 @@ import { Cover } from '../components/Cover'
 import { Logo } from '../components/Logo'
 import { RestoreForm } from '../components/RestoreForm'
 import { Sheet } from '../components/Sheet'
+import { isWipedWhenUnused } from '../device/storage'
 import type { LocalDate, NestData } from '../finance/types'
 import type { Restore } from '../store'
 import { StartPage } from './StartPage'
@@ -46,6 +47,12 @@ export function WelcomePage({
         <h1 className="mt-6 text-figure font-bold">Nest</h1>
         <p className="mt-2 text-lead">Isi saldo dan tanggal gajianmu, lalu lihat berapa uang yang masih aman dipakai hari ini.</p>
       </div>
+      {isWipedWhenUnused() && (
+        <p className="rounded-group border border-surface/40 p-4">
+          Pasang Nest dulu: tekan Bagikan, lalu Tambah ke Layar Utama, dan mulai dari sana. Di sini, browsermu menghapus
+          semua catatan kalau Nest seminggu tidak dibuka.
+        </p>
+      )}
       <div className="flex flex-col gap-3">
         <Button variant="onPanel" onClick={() => setIsStarting(true)}>
           Mulai pakai

@@ -1,7 +1,7 @@
 import { type ReactNode, useCallback, useEffect, useState } from 'react'
 import { Loading } from '../components/Loading'
 import { LoadFailed } from '../components/LoadFailed'
-import { askToKeep, onSavedElsewhere, readSaved, type Saved, updateSaved } from '../device/storage'
+import { askToKeep, isWipedWhenUnused, onSavedElsewhere, readSaved, type Saved, updateSaved } from '../device/storage'
 import { download } from '../download'
 import { Failure, reasonOf } from '../failure'
 import { checkData, toBackup } from '../finance/backup'
@@ -12,7 +12,8 @@ import { BrokenDataPage } from '../pages/BrokenDataPage'
 import { WelcomePage } from '../pages/WelcomePage'
 import { type Actions, type Restore, StoreContext, useToday } from '.'
 
-const DAYS_BEFORE_REMINDER = 14
+/** Harus sebelum browsernya sempat menghapus, kalau browsernya begitu. */
+const daysBeforeReminder = () => (isWipedWhenUnused() ? 3 : 14)
 
 /** Data yang hanya ada di perangkat ini. Layar baru berubah setelah datanya benar-benar tertulis. */
 export function DeviceStore({ children }: { children: ReactNode }) {
@@ -123,7 +124,7 @@ export function DeviceStore({ children }: { children: ReactNode }) {
         backup: {
           lastAt: backedUpAt,
           isDue:
-            unsavedSince !== null && addDays(toLocalDate(new Date(unsavedSince)), DAYS_BEFORE_REMINDER) <= today,
+            unsavedSince !== null && addDays(toLocalDate(new Date(unsavedSince)), daysBeforeReminder()) <= today,
           save: async () => {
             const now = new Date().toISOString()
             const next = await updateSaved(

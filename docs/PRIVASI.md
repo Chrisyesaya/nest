@@ -17,6 +17,7 @@ Tidak ada iklan, analitik, atau pelacak. Tes browsernya gagal kalau ada satu saj
 **Yang perlu kamu jaga:**
 
 - Datanya tidak dikunci. Siapa pun yang bisa membuka browsermu bisa melihatnya, begitu juga berkas cadangannya.
+- Safari, dan semua browser di iPhone, menghapus data situs yang seminggu tidak dibuka. Nest yang dipasang ke layar utama tidak ikut dihapus, tapi datanya terpisah dari yang di Safari. Jadi pasang dulu, lalu mulai mencatat di sana. Yang sudah telanjur mencatat di Safari: cadangkan, pasang, lalu pulihkan.
 - Menghapus data browser atau kehilangan perangkat berarti kehilangan catatannya. Yang tersisa hanya cadangan yang kamu simpan di tempat lain.
 
 **Menghapusnya:** Pengaturan, Hapus semua data. Berkas yang sudah diunduh dihapus sendiri.
