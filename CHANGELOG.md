@@ -1,11 +1,6 @@
 # Perubahan
 
-## Berikutnya
-
-- Safari dan semua browser di iPhone menghapus data situs yang seminggu tidak dibuka. Di sana Nest sekarang menyuruh memasangnya ke layar utama dulu, dan mengingatkan mencadangkan setelah 3 hari, bukan 14.
-- Berkas cadangan dan CSV disiapkan lebih lama sebelum dilepas, supaya browser yang lambat membacanya tidak mendapat berkas kosong.
-
-## 0.1.0
+## 1.0.0
 
 Versi pertama untuk umum.
 
@@ -15,3 +10,5 @@ Versi pertama untuk umum.
 - Cadangan ke berkas, dan pemulihan yang memeriksa isinya dulu.
 - Data yang rusak tidak dihitung, dan bisa diunduh sebelum diganti.
 - Opsional: akun Google dan Supabase milik sendiri untuk beberapa perangkat.
+- Safari dan semua browser di iPhone menghapus data situs yang seminggu tidak dibuka. Di sana Nest sekarang menyuruh memasangnya ke layar utama dulu, dan mengingatkan mencadangkan setelah 3 hari, bukan 14.
+- Berkas cadangan dan CSV disiapkan lebih lama sebelum dilepas, supaya browser yang lambat membacanya tidak mendapat berkas kosong.
