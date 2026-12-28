@@ -1,6 +1,6 @@
 # Perubahan
 
-## 0.1.0
+## 1.0.0
 
 Versi pertama untuk umum.
 
